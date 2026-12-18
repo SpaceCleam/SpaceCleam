@@ -328,10 +328,10 @@ function abrirApp(nombre, usuario, correo, puntos, rep2, peso, lecc, eqId, eqNom
 }
 async function crearCuenta() {
   var d = datosLogin();
-  if (!d.n) { alert("Falta tu nombre"); return; }
-  if (!d.u) { alert("Falta tu usuario"); return; }
-  if (!d.c || d.c.indexOf("@") < 0) { alert("Pon correo real con @"); return; }
-  if (!d.p || d.p.length < 5) { alert("Crea tu contraseña de 5 o mas"); return; }
+  if (!d.n) { mostrarMensaje("Falta tu nombre"); return; }
+  if (!d.u) { mostrarMensaje("Falta tu usuario"); return; }
+  if (!d.c || d.c.indexOf("@") < 0) { mostrarMensaje("Pon correo real con @"); return; }
+  if (!d.p || d.p.length < 5) { mostrarMensaje("Crea tu contraseña de 5 o mas"); return; }
   if (!auth) { abrirApp(d.n, d.u, d.c, 20, 0, 0, [], null, "Sin equipo", []); return; }
   try {
     var cred = await auth.createUserWithEmailAndPassword(d.c, d.p);
@@ -344,18 +344,18 @@ async function crearCuenta() {
     abrirApp(d.n, d.u, d.c, 20, 0, 0, [], null, "Sin equipo", []);
   } catch(e) {
     if (e.code === "auth/email-already-in-use") {
-      alert("Ese correo ya tiene cuenta. Dale a YA TENGO CUENTA.");
+      mostrarMensaje("Ese correo ya tiene cuenta. Dale a YA TENGO CUENTA.");
     } else {
-      alert("Error: " + e.message);
+      mostrarMensaje("Error: " + e.message);
       abrirApp(d.n, d.u, d.c, 20, 0, 0, [], null, "Sin equipo", []);
     }
   }
 }
 async function iniciarSesion() {
   var d = datosLogin();
-  if (!d.c || d.c.indexOf("@") < 0) { alert("Pon tu correo"); return; }
-  if (!d.p) { alert("Pon tu contraseña"); return; }
-  if (!auth) { alert("Firebase no cargo, entra como invitado"); return; }
+  if (!d.c || d.c.indexOf("@") < 0) { mostrarMensaje("Pon tu correo"); return; }
+  if (!d.p) { mostrarMensaje("Pon tu contraseña"); return; }
+  if (!auth) { mostrarMensaje("Firebase no cargo, entra como invitado"); return; }
   try {
     var cred2 = await auth.signInWithEmailAndPassword(d.c, d.p);
     miUid = cred2.user.uid;
@@ -367,7 +367,7 @@ async function iniciarSesion() {
       abrirApp(dd.nombre, dd.usuario || d.u, dd.correo || d.c, dd.puntos, dd.reportes, dd.peso, dd.lecciones || [], dd.equipo || null, dd.equipoNombre || "Sin equipo", dd.canjes || []);
     }
   } catch(e) {
-    alert("No encontramos esa cuenta o la contraseña esta mal.");
+    mostrarMensaje("No encontramos esa cuenta o la contraseña esta mal.");
   }
 }
 function invitado() {
@@ -383,7 +383,7 @@ function salir() {
   document.getElementById("login").classList.remove("hidden");
 }
 function gps() {
-  if (!navigator.geolocation) { alert("Sin GPS"); return; }
+  if (!navigator.geolocation) { mostrarMensaje("Sin GPS"); return; }
   navigator.geolocation.getCurrentPosition(function(pos) {
     var lat = pos.coords.latitude;
     var lng = pos.coords.longitude;
@@ -426,10 +426,10 @@ function foto(e) {
   r.readAsDataURL(f);
 }
 async function estimar() {
-  if(window.yaEstimo){ alert("Ya estimaste esta foto. Toma otra foto."); return; }
-  if (!tieneFoto) { alert("Primero toma una foto"); return; }
-  if (KEY === "PON_TU_KEY_AQUI") { alert("Falta tu Key de IA"); return; }
-  if (hashesUsados.indexOf(fotoHash) >= 0) { alert("Esa foto ya la reportaste"); return; }
+  if(window.yaEstimo){ mostrarMensaje("Ya estimaste esta foto. Toma otra foto."); return; }
+  if (!tieneFoto) { mostrarMensaje("Primero toma una foto"); return; }
+  if (KEY === "PON_TU_KEY_AQUI") { mostrarMensaje("Falta tu Key de IA"); return; }
+  if (hashesUsados.indexOf(fotoHash) >= 0) { mostrarMensaje("Esa foto ya la reportaste"); return; }
   document.getElementById("resIA").classList.remove("hidden");
   document.getElementById("pesoTxt").innerText = "Analizando...";
   try {
@@ -453,10 +453,10 @@ texto = texto.split("`").join("").split("json").join("").trim();
   }
 }
 async function enviar() {
-  if (pesoActual === 0) { alert("Primero estima"); return; }
-  if (hashesUsados.indexOf(fotoHash) >= 0) { alert("Esa foto ya la reportaste"); return; }
+  if (pesoActual === 0) { mostrarMensaje("Primero estima"); return; }
+  if (hashesUsados.indexOf(fotoHash) >= 0) { mostrarMensaje("Esa foto ya la reportaste"); return; }
   var ahora = Date.now();
-  if (ahora - ultimoReporte < 120000) { alert("Espera 2 minutos entre reportes"); return; }
+  if (ahora - ultimoReporte < 120000) { mostrarMensaje("Espera 2 minutos entre reportes"); return; }
   var p = pesoActual > 500 ? 25 : 10;
   pts += p; rep++; pesoA += pesoActual;
   hashesUsados.push(fotoHash);
@@ -479,10 +479,10 @@ async function enviar() {
       });
     } catch(e) {}
   }
-  alert("Reporte guardado! " + pesoActual + " kg - +" + p + " pts");
+  mostrarMensaje("Reporte guardado! " + pesoActual + " kg - +" + p + " pts");
 }
 async function canjear(c, n) {
-  if (pts < c) { alert("Te faltan puntos, tienes " + pts); return; }
+  if (pts < c) { mostrarMensaje("Te faltan puntos, tienes " + pts); return; }
   pts -= c;
   var codigo = "";
   var existe = true;
@@ -507,12 +507,12 @@ async function canjear(c, n) {
       await db.collection("canjes").add({ uid: miUid, nombre: miNombre, usuario: miUsuario, premio: n, puntos: c, codigo: codigo, usado: false, fecha: new Date() });
     } catch(e) {}
   }
-  alert("Canjeaste: " + n + "\nTu codigo UNICO es: " + codigo + "\nGUARDALO. Solo se puede usar UNA VEZ. Si se lo pasas a otro, cuando el lo use, tu ya no podras usarlo.");
+  mostrarMensaje("Canjeaste: " + n + "\nTu codigo UNICO es: " + codigo + "\nGUARDALO. Solo se puede usar UNA VEZ. Si se lo pasas a otro, cuando el lo use, tu ya no podras usarlo.");
 }
 async function crearEquipo() {
   var nombreEq = document.getElementById("nombreEquipo").value.trim();
-  if (!nombreEq) { alert("Pon nombre al equipo"); return; }
-  if (miEquipoId) { alert("Ya tienes equipo: " + miEquipoNombre); return; }
+  if (!nombreEq) { mostrarMensaje("Pon nombre al equipo"); return; }
+  if (miEquipoId) { mostrarMensaje("Ya tienes equipo: " + miEquipoNombre); return; }
   var codigo = "EQ" + Math.floor(1000 + Math.random() * 9000);
   if (!db) {
     miEquipoId = "LOCAL"; miEquipoNombre = nombreEq;
@@ -535,20 +535,20 @@ async function crearEquipo() {
     document.getElementById("eqMiembros").innerText = "1";
     document.getElementById("equipoMsg").innerText = "Equipo creado! Codigo para invitar: " + codigo + " - Maximo 12 personas.";
     cargarMiembros(miEquipoId);
-  } catch(e) { alert("Error: " + e.message); }
+  } catch(e) { mostrarMensaje("Error: " + e.message); }
 }
 async function unirseEquipo() {
-  if (miUid && miUid.indexOf("INVITADO") >= 0) { alert("En modo Invitado no puedes unirte. Crea tu cuenta."); return; }
+  if (miUid && miUid.indexOf("INVITADO") >= 0) { mostrarMensaje("En modo Invitado no puedes unirte. Crea tu cuenta."); return; }
   var codigo = document.getElementById("codigoEquipo").value.trim().toUpperCase();
-  if (!codigo) { alert("Pon el codigo"); return; }
-  if (miEquipoId) { alert("Ya tienes equipo"); return; }
+  if (!codigo) { mostrarMensaje("Pon el codigo"); return; }
+  if (miEquipoId) { mostrarMensaje("Ya tienes equipo"); return; }
   try {
     var snap = await db.collection("equipos").where("codigo", "==", codigo).get();
-    if (snap.empty) { alert("Codigo no existe"); return; }
+    if (snap.empty) { mostrarMensaje("Codigo no existe"); return; }
     var doc = snap.docs[0];
     var d = doc.data();
-    if (d.miembros.indexOf(miUid) >= 0) { alert("Ya estas en este equipo, no puedes unirte 2 veces."); return; }
-    if (d.miembros.length >= 12) { alert("Este equipo ya tiene 12 personas, es el maximo."); return; }
+    if (d.miembros.indexOf(miUid) >= 0) { mostrarMensaje("Ya estas en este equipo, no puedes unirte 2 veces."); return; }
+    if (d.miembros.length >= 12) { mostrarMensaje("Este equipo ya tiene 12 personas, es el maximo."); return; }
     d.miembros.push(miUid);
     d.miembrosNombres.push(miNombre);
     await db.collection("equipos").doc(doc.id).update({ miembros: d.miembros, miembrosNombres: d.miembrosNombres });
@@ -560,7 +560,7 @@ async function unirseEquipo() {
     document.getElementById("eqMiembros").innerText = d.miembros.length;
     document.getElementById("equipoMsg").innerText = "Te uniste a: " + d.nombre + " - Ahora son " + d.miembros.length + "/12";
     cargarMiembros(miEquipoId);
-  } catch(e) { alert("Error: " + e.message); }
+  } catch(e) { mostrarMensaje("Error: " + e.message); }
 }
 async function cargarMiembros(eqId) {
   if (!db || eqId === "LOCAL") return;
@@ -605,7 +605,7 @@ var LEC = {
 var lecAct = 0;
 var pregAct = 0;
 function abrir(id) {
-  if (lecHechas.includes(id)) { alert("Ya la completaste"); return; }
+  if (lecHechas.includes(id)) { mostrarMensaje("Ya la completaste"); return; }
   lecAct = id; pregAct = 0;
   document.getElementById("quizCard").classList.remove("hidden");
   document.getElementById("quizTitulo").innerText = LEC[id].t;
@@ -650,7 +650,7 @@ async function siguiente() {
     if (miUid && db && miUid.indexOf("INVITADO") < 0) {
       try { await db.collection("usuarios").doc(miUid).update({ lecciones: lecHechas, puntos: pts }); } catch(e) {}
     }
-    alert("Leccion completada! +10 pts");
+    mostrarMensaje("Leccion completada! +10 pts");
     document.getElementById("quizCard").classList.add("hidden");
     return;
   }
@@ -709,10 +709,10 @@ var texto = datos.resultado;
   } catch(e) { document.getElementById("kgEquipoTxt").innerText = "Error: " + e.message; }
 }
 function limpiezaEquipo() {
-  if (!miEquipoId) { alert("Primero crea o unete a un equipo"); return; }
-  if (!fotoAntesB64) { alert("Falta la Foto ANTES de la basura"); return; }
-  if (!fotoDespuesB64) { alert("Falta la Foto DESPUES del lugar limpio. Sin evidencia no hay puntos."); return; }
-  if (!kgEquipoIA || kgEquipoIA <= 0) { alert("Espera a que la IA estime los kg"); return; }
+  if (!miEquipoId) { mostrarMensaje("Primero crea o unete a un equipo"); return; }
+  if (!fotoAntesB64) { mostrarMensaje("Falta la Foto ANTES de la basura"); return; }
+  if (!fotoDespuesB64) { mostrarMensaje("Falta la Foto DESPUES del lugar limpio. Sin evidencia no hay puntos."); return; }
+  if (!kgEquipoIA || kgEquipoIA <= 0) { mostrarMensaje("Espera a que la IA estime los kg"); return; }
   var kg = kgEquipoIA;
   var puntosGanados = Math.round(kg * 5);
   if (puntosGanados > 100) puntosGanados = 100;
@@ -731,7 +731,7 @@ function limpiezaEquipo() {
     db.collection("equipos").doc(miEquipoId).update({ puntos: eqPuntosTotal }).catch(function(){});
     db.collection("limpiezas").add({ equipo: miEquipoId, equipoNombre: miEquipoNombre, kg: kg, puntos: puntosGanados, fecha: new Date(), por: miNombre, fotoAntes: "data:image/jpeg;base64," + fotoAntesB64.substring(0, 80000), fotoDespues: "data:image/jpeg;base64," + fotoDespuesB64.substring(0, 80000) }).catch(function(){});
   }
-  alert("Limpieza registrada con evidencia! " + kg + " kg = +" + puntosGanados + " pts");
+  mostrarMensaje("Limpieza registrada con evidencia! " + kg + " kg = +" + puntosGanados + " pts");
   fotoAntesB64 = ""; fotoDespuesB64 = ""; kgEquipoIA = 0;
 }
 async function salirEquipo() {
@@ -761,33 +761,42 @@ async function salirEquipo() {
 }
 async function validarCodigo() {
   var codigo = document.getElementById("codigoValidar").value.trim().toUpperCase();
-  if (!codigo) { alert("Pon el codigo"); return; }
-  if (!db) { alert("Necesitas internet y Firebase para validar"); return; }
+  if (!codigo) { mostrarMensaje("Pon el codigo"); return; }
+  if (!db) { mostrarMensaje("Necesitas internet y Firebase para validar"); return; }
   try {
     var snap = await db.collection("canjes").where("codigo", "==", codigo).get();
     if (snap.empty) {
       document.getElementById("validarMsg").innerText = "Codigo NO existe. No le des premio, es falso.";
-      alert("Codigo NO existe. No le des premio.");
+      mostrarMensaje("Codigo NO existe. No le des premio.");
       return;
     }
     var doc = snap.docs[0];
     var d = doc.data();
     if (d.usado === true) {
       document.getElementById("validarMsg").innerText = "Codigo YA USADO por " + d.nombre + " el " + (d.fecha ? d.fecha.toDate().toLocaleString() : "") + ". NO le des otro premio.";
-      alert("Este codigo YA FUE USADO por " + d.nombre + ". No le des premio.");
+      mostrarMensaje("Este codigo YA FUE USADO por " + d.nombre + ". No le des premio.");
       return;
     }
     await db.collection("canjes").doc(doc.id).update({ usado: true, usadoFecha: new Date() });
     document.getElementById("validarMsg").innerText = "Codigo VALIDO. Entrégale: " + d.premio + " a " + d.nombre + " (" + d.usuario + "). Ahora este codigo quedo marcado como USADO y ya no sirve.";
-    alert("Codigo VALIDO. Entrégale: " + d.premio + " a " + d.nombre + ". Ahora ya quedo marcado como USADO.");
-  } catch(e) { alert("Error al validar: " + e.message); }
+    mostrarMensaje("Codigo VALIDO. Entrégale: " + d.premio + " a " + d.nombre + ". Ahora ya quedo marcado como USADO.");
+  } catch(e) { mostrarMensaje("Error al validar: " + e.message); }
 }
 
+function mostrarMensaje(t){ document.getElementById("modalTexto").innerText = t; document.getElementById("modalMsg").style.display = "flex"; }
+function cerrarModal(){ document.getElementById("modalMsg").style.display = "none"; }
 function mostrarLoginExistente(){ document.getElementById("loginExistente").classList.remove("hidden"); document.querySelector("#login .card").classList.add("hidden"); }
 function volverLogin(){ document.getElementById("loginExistente").classList.add("hidden"); document.querySelector("#login .card").classList.remove("hidden"); }
-async function iniciarSesionExistente(){ var c=document.getElementById("wCorreo2").value.trim(); var p=document.getElementById("wPass2").value.trim(); if(!c||c.indexOf("@")<0){ alert("Pon tu correo"); return; } if(!p){ alert("Pon tu contraseña"); return; } document.getElementById("wCorreo").value=c; document.getElementById("wPass").value=p; iniciarSesion(); }
+async function iniciarSesionExistente(){ var c=document.getElementById("wCorreo2").value.trim(); var p=document.getElementById("wPass2").value.trim(); if(!c||c.indexOf("@")<0){ mostrarMensaje("Pon tu correo"); return; } if(!p){ mostrarMensaje("Pon tu contraseña"); return; } document.getElementById("wCorreo").value=c; document.getElementById("wPass").value=p; iniciarSesion(); }
 function elegirFeedback(tipo){ document.getElementById("form-error").classList.add("hidden"); document.getElementById("form-sugerencia").classList.add("hidden"); document.getElementById(tipo==="error"?"form-error":"form-sugerencia").classList.remove("hidden"); }
-async function enviarFeedback(tipo){ var ptsGanados=tipo==="error"?30:15; if(tipo==="error"){ if(!document.getElementById("fb-desc").value.trim()){ alert("Describe el error"); return; } if(!document.getElementById("fb-evidencia").files.length){ alert("Para reportar debes adjuntar evidencia: foto o video"); return; } } else { if(!document.getElementById("sug-parte").value.trim()||!document.getElementById("sug-funcion").value.trim()){ alert("Completa las preguntas de sugerencia"); return; } } pts+=ptsGanados; document.getElementById("pts").innerText=pts; document.getElementById("pts3").innerText=pts; document.getElementById("perPts").innerText=pts; document.getElementById("fb-msg").innerText="¡Gracias! Ganaste +"+ptsGanados+" pts ⭐"; if(miUid&&db&&miUid.indexOf("INVITADO")<0){ try{ await db.collection("usuarios").doc(miUid).update({puntos:pts}); await db.collection("feedback").add({uid:miUid,nombre:miNombre,tipo:tipo,fecha:new Date(),descripcion:tipo==="error"?document.getElementById("fb-desc").value:document.getElementById("sug-parte").value+" | "+document.getElementById("sug-funcion").value,puntosDados:ptsGanados}); }catch(e){} } alert("¡Gracias! Ganaste +"+ptsGanados+" pts"); }
+async function enviarFeedback(tipo){ var ptsGanados=tipo==="error"?30:15; if(tipo==="error"){ if(!document.getElementById("fb-desc").value.trim()){ mostrarMensaje("Describe el error"); return; } if(!document.getElementById("fb-evidencia").files.length){ mostrarMensaje("Para reportar debes adjuntar evidencia: foto o video"); return; } } else { if(!document.getElementById("sug-parte").value.trim()||!document.getElementById("sug-funcion").value.trim()){ mostrarMensaje("Completa las preguntas de sugerencia"); return; } } pts+=ptsGanados; document.getElementById("pts").innerText=pts; document.getElementById("pts3").innerText=pts; document.getElementById("perPts").innerText=pts; document.getElementById("fb-msg").innerText="¡Gracias! Ganaste +"+ptsGanados+" pts ⭐"; if(miUid&&db&&miUid.indexOf("INVITADO")<0){ try{ await db.collection("usuarios").doc(miUid).update({puntos:pts}); await db.collection("feedback").add({uid:miUid,nombre:miNombre,tipo:tipo,fecha:new Date(),descripcion:tipo==="error"?document.getElementById("fb-desc").value:document.getElementById("sug-parte").value+" | "+document.getElementById("sug-funcion").value,puntosDados:ptsGanados}); }catch(e){} } mostrarMensaje("¡Gracias! Ganaste +"+ptsGanados+" pts"); }
 </script>
+<div id="modalMsg" style="position:fixed;inset:0;background:rgba(0,0,0,0.5);display:none;align-items:center;justify-content:center;z-index:9999;padding:20px;">
+  <div style="background:white;border-radius:16px;padding:22px;width:100%;max-width:320px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,0.3);">
+    <div style="font-size:40px;">♻️</div>
+    <p id="modalTexto" style="font-size:16px;color:#222;margin:12px 0 18px 0;"></p>
+    <button onclick="cerrarModal()" style="background:#16a34a;color:white;border:none;padding:12px 20px;border-radius:12px;font-size:15px;font-weight:bold;width:100%;">Entendido</button>
+  </div>
+</div>
 </body>
 </html>
