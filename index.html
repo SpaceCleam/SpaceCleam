@@ -418,6 +418,7 @@ function foto(e) {
       fotoB64 = ch.split(",")[1];
       fotoHash = hashFoto(fotoB64);
       tieneFoto = true;
+      window.yaEstimo = false;
       document.getElementById("dupMsg").innerText = "";
     };
     img.src = ev.target.result;
@@ -425,6 +426,7 @@ function foto(e) {
   r.readAsDataURL(f);
 }
 async function estimar() {
+  if(window.yaEstimo){ alert("Ya estimaste esta foto. Toma otra foto."); return; }
   if (!tieneFoto) { alert("Primero toma una foto"); return; }
   if (KEY === "PON_TU_KEY_AQUI") { alert("Falta tu Key de IA"); return; }
   if (hashesUsados.indexOf(fotoHash) >= 0) { alert("Esa foto ya la reportaste"); return; }
@@ -432,22 +434,17 @@ async function estimar() {
   document.getElementById("pesoTxt").innerText = "Analizando...";
   try {
     var prompt = "Analiza la imagen. Si NO hay basura visible (si es persona, selfie, animal, meme, calle vacia, cuarto, etc) devuelve SOLO este JSON: {\"esBasura\":false}. Si SI hay basura (bolsas, botellas, carton, comida desechada, monton de basura) devuelve SOLO un JSON con esBasura, plastico, organico, carton, vidrio, metal y volumen_m3. Ejemplo: {\"esBasura\":true,\"plastico\":40,\"organico\":30,\"carton\":15,\"vidrio\":10,\"metal\":5,\"volumen_m3\":0.5}";
-    var url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=" + KEY;
-    var cuerpo = { contents: [{ parts: [{ text: prompt }, { inlineData: { mimeType: "image/jpeg", data: fotoB64 } }] }] };
-    var resp = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(cuerpo) });
-    var datos = await resp.json();
-    if (datos.error) {
-      document.getElementById("pesoTxt").innerText = "Error API";
-      document.getElementById("detalleIA").innerText = "Error API: " + datos.error.message;
-      return;
-    }
-    var texto = datos.candidates[0].content.parts[0].text;
-    texto = texto.split("`").join("").split("json").join("").trim();
+var resp = await fetch("https://script.google.com/macros/s/AKfycbyBz4JYy9-mw-BxHDgfC5IWFLxMfjCfaroILOoZKVQ4faTbiUqxFo8av06KpfrEbaY/exec", { method: "POST", body: JSON.stringify({prompt: prompt, imagenBase64: fotoB64}) });
+var datos = await resp.json();
+if (!datos.ok) { document.getElementById("pesoTxt").innerText = "Error API"; document.getElementById("detalleIA").innerText = "Error API: " + datos.error; return; }
+var texto = datos.resultado;
+texto = texto.split("`").join("").split("json").join("").trim();
     if (texto.charAt(0) !== "{") { texto = "{" + texto + "}"; }
     var j = JSON.parse(texto);
     if(j.esBasura === false){ pesoActual = 0; document.getElementById("pesoTxt").innerText = "No es basura"; document.getElementById("detalleIA").innerText = "No se detecto basura en la foto. Toma otra foto solo de la basura. No puedes enviar este reporte."; return; }
     var dens = (j.plastico/100*80) + (j.organico/100*600) + (j.carton/100*50) + (j.vidrio/100*800) + (j.metal/100*300);
     pesoActual = Math.round(j.volumen_m3 * dens);
+    window.yaEstimo = true;
     document.getElementById("pesoTxt").innerText = pesoActual + " kg";
     document.getElementById("detalleIA").innerText = "Plastico " + j.plastico + " - Organico " + j.organico + " - Carton " + j.carton + " - Vidrio " + j.vidrio + " - Metal " + j.metal;
   } catch(e) {
@@ -698,12 +695,10 @@ async function estimarKgEquipo() {
   document.getElementById("kgEquipoTxt").innerText = "Estimando kg con IA...";
   try {
     var prompt = "Analiza la imagen. Si NO hay basura visible (si es persona, selfie, animal, meme, calle vacia, cuarto, etc) devuelve SOLO este JSON: {\"esBasura\":false}. Si SI hay basura (bolsas, botellas, carton, comida desechada, monton de basura) devuelve SOLO un JSON con esBasura, plastico, organico, carton, vidrio, metal y volumen_m3. Ejemplo: {\"esBasura\":true,\"plastico\":40,\"organico\":30,\"carton\":15,\"vidrio\":10,\"metal\":5,\"volumen_m3\":0.5}";
-    var url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=" + KEY;
-    var cuerpo = { contents: [{ parts: [{ text: prompt }, { inlineData: { mimeType: "image/jpeg", data: fotoAntesB64 } }] }] };
-    var resp = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(cuerpo) });
-    var datos = await resp.json();
-    if (datos.error) { document.getElementById("kgEquipoTxt").innerText = "Error IA: " + datos.error.message; return; }
-    var texto = datos.candidates[0].content.parts[0].text;
+var resp = await fetch("https://script.google.com/macros/s/AKfycbyBz4JYy9-mw-BxHDgfC5IWFLxMfjCfaroILOoZKVQ4faTbiUqxFo8av06KpfrEbaY/exec", { method: "POST", body: JSON.stringify({prompt: prompt, imagenBase64: fotoAntesB64}) });
+var datos = await resp.json();
+if (!datos.ok) { document.getElementById("kgEquipoTxt").innerText = "Error IA: " + datos.error; return; }
+var texto = datos.resultado;
     texto = texto.split("`").join("").split("json").join("").trim();
     if (texto.charAt(0) !== "{") { texto = "{" + texto + "}"; }
     var j = JSON.parse(texto);
