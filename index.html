@@ -35,9 +35,16 @@ img{width:100%;border-radius:10px}
 <input id="wCorreo" placeholder="Correo real: juan@gmail.com">
 <input id="wPass" placeholder="Crea tu contraseña">
 <button onclick="crearCuenta()">CREAR MI CUENTA NUEVA</button>
-<button class="gris" onclick="iniciarSesion()">YA TENGO CUENTA - INICIAR SESION</button>
+<button class="gris" onclick="mostrarLoginExistente()">YA TENGO CUENTA - INICIAR SESION</button>
 <button class="gris" onclick="invitado()">ENTRAR COMO INVITADO</button>
 <p id="estadoFB">Listo. Puedes entrar.</p>
+</div>
+<div class="card hidden" id="loginExistente">
+<b>Entrar con cuenta existente</b><br><small>Solo necesitas correo y contraseña</small>
+<input id="wCorreo2" placeholder="Correo: juan@gmail.com">
+<input id="wPass2" placeholder="Contraseña" type="password">
+<button onclick="iniciarSesionExistente()">ENTRAR</button>
+<button class="gris" onclick="volverLogin()">VOLVER</button>
 </div>
 </div>
 
@@ -158,10 +165,12 @@ img{width:100%;border-radius:10px}
 </div>
 <div class="card">
 <b>Mis canjes</b>
-<div class="card" style="background:#fff3cd">
-<b>Tus codigos se canjean en el Municipio o en un Local Autorizado</b>
-<p style="font-size:13px">Acercate con tu codigo al lugar mas cercano...</p>
-<div id="listaMisCanjes"></div>
+<div class="card">
+<b>Validar Codigo - Solo para Municipio / Docente</b>
+<p style="font-size:12px">Cuando una persona viene con su codigo, escribelo aqui. Si ya fue usado, no le des premio.</p>
+<input id="codigoValidar" placeholder="Ej: SC-4821">
+<button onclick="validarCodigo()">VALIDAR CODIGO</button>
+<p id="validarMsg" style="font-size:13px"></p>
 </div>
 <p id="listaCanjes">Todavia no canjeaste nada</p>
 </div>
@@ -181,6 +190,29 @@ img{width:100%;border-radius:10px}
 <button class="gris" onclick="salir()">SALIR</button>
 </div>
 <div class="card">
+<div class="card">
+<b>📝 Ayuda a mejorar la app</b>
+<p style="font-size:12px">Reportar problema = +30 pts | Sugerencia = +15 pts</p>
+<button class="gris" onclick="elegirFeedback('error')">🐛 REPORTAR UN PROBLEMA (+30)</button>
+<button class="gris" onclick="elegirFeedback('sugerencia')">💡 DAR UNA SUGERENCIA (+15)</button>
+<div id="form-error" class="hidden">
+<b>Reportar problema</b>
+<select id="fb-donde"><option>Inicio</option><option>Cámara</option><option>Estimar con IA</option><option>Perfil</option><option>Equipo</option><option>Otro</option></select>
+<input id="fb-desc" placeholder="¿Qué pasó? Descríbelo">
+<b style="font-size:12px">Evidencia obligatoria (foto o video):</b>
+<input id="fb-evidencia" type="file" accept="image/*,video/*">
+<button onclick="enviarFeedback('error')">ENVIAR REPORTE +30 PTS</button>
+</div>
+<div id="form-sugerencia" class="hidden">
+<b>Dar sugerencia</b>
+<input id="sug-parte" placeholder="¿Qué parte quieres mejorar?">
+<input id="sug-funcion" placeholder="¿Qué función te gustaría que tenga?">
+<input id="sug-molesta" placeholder="¿Qué es lo que más te molesta de la app?">
+<select id="sug-facil"><option value="">¿Del 1 al 5 qué tan fácil es usarla?</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select>
+<button onclick="enviarFeedback('sugerencia')">ENVIAR SUGERENCIA +15 PTS</button>
+</div>
+<p id="fb-msg" style="font-size:13px"></p>
+</div>
 <b>Recompensas canjeadas</b>
 <p id="perCanjes">Todavia no canjeaste nada</p>
 </div>
@@ -219,6 +251,7 @@ var auth = null;
 var db = null;
 var ultimoReporte = 0;
 var hashesUsados = [];
+var KEY = "AQ.Ab8RN6LxsyFYvUnb-3pmhLkHfyoK7nZ3IXbFqMWhKTS_6BfbpQ";
 var cfg = {
   apiKey: "AIzaSyB3DrSh-Oc3M3-njT4yV8pZVlJQjK5wvKw",
   authDomain: "spacecleam-8b0b1.firebaseapp.com",
@@ -292,7 +325,6 @@ function abrirApp(nombre, usuario, correo, puntos, rep2, peso, lecc, eqId, eqNom
       }
     }
   }, 300);
-  guardarSesion();
 }
 async function crearCuenta() {
   var d = datosLogin();
@@ -394,20 +426,26 @@ function foto(e) {
 }
 async function estimar() {
   if (!tieneFoto) { alert("Primero toma una foto"); return; }
+  if (KEY === "PON_TU_KEY_AQUI") { alert("Falta tu Key de IA"); return; }
   if (hashesUsados.indexOf(fotoHash) >= 0) { alert("Esa foto ya la reportaste"); return; }
   document.getElementById("resIA").classList.remove("hidden");
   document.getElementById("pesoTxt").innerText = "Analizando...";
   try {
-    var prompt = "Devuelve SOLO un JSON con plastico, organico, carton, vidrio, metal y volumen_m3. Ejemplo: plastico 40, organico 30, carton 15, vidrio 10, metal 5, volumen 0.5";
-    var url = "https://script.google.com/macros/s/AKfycbx3fTapX6MzY6AfAqBpaekRs0l7uvJItsx4TuvZnB0F7GDYzeY_O6ULejXSU7y7GvdT/exec";
-    var resp = await fetch(url, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ prompt: prompt, imagenBase64: fotoB64 }) });
+    var prompt = "Analiza la imagen. Si NO hay basura visible (si es persona, selfie, animal, meme, calle vacia, cuarto, etc) devuelve SOLO este JSON: {\"esBasura\":false}. Si SI hay basura (bolsas, botellas, carton, comida desechada, monton de basura) devuelve SOLO un JSON con esBasura, plastico, organico, carton, vidrio, metal y volumen_m3. Ejemplo: {\"esBasura\":true,\"plastico\":40,\"organico\":30,\"carton\":15,\"vidrio\":10,\"metal\":5,\"volumen_m3\":0.5}";
+    var url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=" + KEY;
+    var cuerpo = { contents: [{ parts: [{ text: prompt }, { inlineData: { mimeType: "image/jpeg", data: fotoB64 } }] }] };
+    var resp = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(cuerpo) });
     var datos = await resp.json();
-    if (!datos.ok) { document.getElementById("pesoTxt").innerText = "Error"; document.getElementById("detalleIA").innerText = "Error IA: " + datos.error; return; }
-    var texto = datos.resultado;
+    if (datos.error) {
+      document.getElementById("pesoTxt").innerText = "Error API";
+      document.getElementById("detalleIA").innerText = "Error API: " + datos.error.message;
+      return;
+    }
+    var texto = datos.candidates[0].content.parts[0].text;
     texto = texto.split("`").join("").split("json").join("").trim();
     if (texto.charAt(0) !== "{") { texto = "{" + texto + "}"; }
-    function num(campo){ var m = texto.match(new RegExp(campo + "[^0-9.]{0,10}([0-9]+(?:\\.[0-9]+)?)", "i")); return m ? parseFloat(m[1]) : 0; }
-var j = { plastico: num("plastico"), organico: num("organico"), carton: num("carton"), vidrio: num("vidrio"), metal: num("metal"), volumen_m3: num("volumen_m3") };
+    var j = JSON.parse(texto);
+    if(j.esBasura === false){ pesoActual = 0; document.getElementById("pesoTxt").innerText = "No es basura"; document.getElementById("detalleIA").innerText = "No se detecto basura en la foto. Toma otra foto solo de la basura. No puedes enviar este reporte."; return; }
     var dens = (j.plastico/100*80) + (j.organico/100*600) + (j.carton/100*50) + (j.vidrio/100*800) + (j.metal/100*300);
     pesoActual = Math.round(j.volumen_m3 * dens);
     document.getElementById("pesoTxt").innerText = pesoActual + " kg";
@@ -461,15 +499,6 @@ async function canjear(c, n) {
     } catch(e) { existe = false; }
   }
   canjesHechos.push(n + " - Codigo: " + codigo + " - SIN USAR");
-var divCanjes = document.getElementById("listaMisCanjes");
-if (divCanjes) {
-  var b = document.createElement("div");
-  b.style = "border:1px solid #ccc;padding:8px;margin:5px;border-radius:8px";
-
-  b.innerHTML = "<b>" + n + "</b><br>Codigo: <b>" + codigo + "</b> - SIN USAR";
-  b.innerHTML += "<br><button onclick=\"alert('Tu codigo es: " + codigo + "')\">VER CODIGO</button>";  
-  divCanjes.appendChild(b);
-}
   document.getElementById("pts").innerText = pts;
   document.getElementById("pts3").innerText = pts;
   document.getElementById("perPts").innerText = pts;
@@ -481,7 +510,7 @@ if (divCanjes) {
       await db.collection("canjes").add({ uid: miUid, nombre: miNombre, usuario: miUsuario, premio: n, puntos: c, codigo: codigo, usado: false, fecha: new Date() });
     } catch(e) {}
   }
-  alert("Canjeaste: " + n + " Codigo: " + codigo);
+  alert("Canjeaste: " + n + "\nTu codigo UNICO es: " + codigo + "\nGUARDALO. Solo se puede usar UNA VEZ. Si se lo pasas a otro, cuando el lo use, tu ya no podras usarlo.");
 }
 async function crearEquipo() {
   var nombreEq = document.getElementById("nombreEquipo").value.trim();
@@ -574,7 +603,7 @@ var LEC = {
     { q: "Antes de limpiar un canal, que deben usar todos?", o: ["Guantes y mascarilla", "Nada, con las manos"], ok: 0, e: "Guantes y mascarilla siempre" },
     { q: "Si encuentran vidrios rotos o jeringas, que hacen?", o: ["No tocarlos, avisar al lider y usar pinzas", "Recogerlos con la mano"], ok: 0, e: "Vidrio y jeringas no se tocan con la mano" },
     { q: "Si un compañero se corta, que hacen primero?", o: ["Parar, lavar la herida y avisar", "Seguir limpiando"], ok: 0, e: "Primero la seguridad" }
-]},
+  ]}
 };
 var lecAct = 0;
 var pregAct = 0;
@@ -668,16 +697,17 @@ async function estimarKgEquipo() {
   if (!fotoAntesB64) return;
   document.getElementById("kgEquipoTxt").innerText = "Estimando kg con IA...";
   try {
-    var prompt = "Devuelve SOLO un JSON con plastico, organico, carton, vidrio, metal y volumen_m3. Ejemplo: plastico 40, organico 30, carton 15, vidrio 10, metal 5, volumen 0.5";
-    var url = "https://script.google.com/macros/s/AKfycbx3fTapX6MzY6AfAqBpaekRs0l7uvJItsx4TuvZnB0F7GDYzeY_O6ULejXSU7y7GvdT/exec";
-    var resp = await fetch(url, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ prompt: prompt, imagenBase64: fotoAntesB64 }) });
+    var prompt = "Analiza la imagen. Si NO hay basura visible (si es persona, selfie, animal, meme, calle vacia, cuarto, etc) devuelve SOLO este JSON: {\"esBasura\":false}. Si SI hay basura (bolsas, botellas, carton, comida desechada, monton de basura) devuelve SOLO un JSON con esBasura, plastico, organico, carton, vidrio, metal y volumen_m3. Ejemplo: {\"esBasura\":true,\"plastico\":40,\"organico\":30,\"carton\":15,\"vidrio\":10,\"metal\":5,\"volumen_m3\":0.5}";
+    var url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=" + KEY;
+    var cuerpo = { contents: [{ parts: [{ text: prompt }, { inlineData: { mimeType: "image/jpeg", data: fotoAntesB64 } }] }] };
+    var resp = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(cuerpo) });
     var datos = await resp.json();
-    if (!datos.ok) { document.getElementById("kgEquipoTxt").innerText = "Error IA: " + datos.error; return; }
-    var texto = datos.resultado;
+    if (datos.error) { document.getElementById("kgEquipoTxt").innerText = "Error IA: " + datos.error.message; return; }
+    var texto = datos.candidates[0].content.parts[0].text;
     texto = texto.split("`").join("").split("json").join("").trim();
     if (texto.charAt(0) !== "{") { texto = "{" + texto + "}"; }
-    texto = texto.replace(/([{,]\s*)([a-zA-Z_][a-zA-Z0-9_]*)\s*:/g, '$1"$2":').replace(/'/g, '"');
     var j = JSON.parse(texto);
+    if(j.esBasura === false){ document.getElementById("kgEquipoTxt").innerText = "No se detecto basura en la foto. Toma otra foto solo de la basura."; kgEquipoIA = 0; return; }
     var dens = (j.plastico/100*80) + (j.organico/100*600) + (j.carton/100*50) + (j.vidrio/100*800) + (j.metal/100*300);
     kgEquipoIA = Math.round(j.volumen_m3 * dens);
     document.getElementById("kgEquipoTxt").innerText = "Kg estimados por IA: " + kgEquipoIA + " kg";
@@ -757,19 +787,12 @@ async function validarCodigo() {
     alert("Codigo VALIDO. Entrégale: " + d.premio + " a " + d.nombre + ". Ahora ya quedo marcado como USADO.");
   } catch(e) { alert("Error al validar: " + e.message); }
 }
-// GUARDAR SESION PARA QUE NO SE CIERRE AL RECARGAR
-function guardarSesion() {
-  localStorage.setItem("space_sesion", JSON.stringify({ nombre: miNombre, usuario: miUsuario, correo: miCorreo, puntos: pts, rep: rep, peso: pesoA, lecc: lecHechas, eqId: miEquipoId, eqNombre: miEquipoNombre, canjes: canjesHechos }));
-}
-function cargarSesion() {
-  var g = localStorage.getItem("space_sesion");
-  if (!g) return;
-  try {
-    var s = JSON.parse(g);
-    abrirApp(s.nombre, s.usuario, s.correo, s.puntos, s.rep, s.peso, s.lecc, s.eqId, s.eqNombre, s.canjes);
-  } catch(e) {}
-}
-cargarSesion();
+
+function mostrarLoginExistente(){ document.getElementById("loginExistente").classList.remove("hidden"); document.querySelector("#login .card").classList.add("hidden"); }
+function volverLogin(){ document.getElementById("loginExistente").classList.add("hidden"); document.querySelector("#login .card").classList.remove("hidden"); }
+async function iniciarSesionExistente(){ var c=document.getElementById("wCorreo2").value.trim(); var p=document.getElementById("wPass2").value.trim(); if(!c||c.indexOf("@")<0){ alert("Pon tu correo"); return; } if(!p){ alert("Pon tu contraseña"); return; } document.getElementById("wCorreo").value=c; document.getElementById("wPass").value=p; iniciarSesion(); }
+function elegirFeedback(tipo){ document.getElementById("form-error").classList.add("hidden"); document.getElementById("form-sugerencia").classList.add("hidden"); document.getElementById(tipo==="error"?"form-error":"form-sugerencia").classList.remove("hidden"); }
+async function enviarFeedback(tipo){ var ptsGanados=tipo==="error"?30:15; if(tipo==="error"){ if(!document.getElementById("fb-desc").value.trim()){ alert("Describe el error"); return; } if(!document.getElementById("fb-evidencia").files.length){ alert("Para reportar debes adjuntar evidencia: foto o video"); return; } } else { if(!document.getElementById("sug-parte").value.trim()||!document.getElementById("sug-funcion").value.trim()){ alert("Completa las preguntas de sugerencia"); return; } } pts+=ptsGanados; document.getElementById("pts").innerText=pts; document.getElementById("pts3").innerText=pts; document.getElementById("perPts").innerText=pts; document.getElementById("fb-msg").innerText="¡Gracias! Ganaste +"+ptsGanados+" pts ⭐"; if(miUid&&db&&miUid.indexOf("INVITADO")<0){ try{ await db.collection("usuarios").doc(miUid).update({puntos:pts}); await db.collection("feedback").add({uid:miUid,nombre:miNombre,tipo:tipo,fecha:new Date(),descripcion:tipo==="error"?document.getElementById("fb-desc").value:document.getElementById("sug-parte").value+" | "+document.getElementById("sug-funcion").value,puntosDados:ptsGanados}); }catch(e){} } alert("¡Gracias! Ganaste +"+ptsGanados+" pts"); }
 </script>
 </body>
 </html>
