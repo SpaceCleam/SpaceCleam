@@ -253,7 +253,9 @@ var fotoHash = "";
 var lecHechas = [];
 var canjesHechos = [];
 var miUid = null;
-function dondeGuardar(){ return (window.miUid && window.miUid.startsWith('INVITADO_')) ? sessionStorage : localStorage; }
+function dondeGuardar(){ return localStorage; }
+function leerSesion(){ return localStorage.getItem("sesion"); }
+function guardarPts(){ try{ var s2=JSON.parse(leerSesion()||"{}"); s2.puntos=pts; s2.rep=rep; s2.lecHechas=lecHechas; s2.lecc=lecHechas; localStorage.setItem("sesion",JSON.stringify(s2)); if(window.miUid) localStorage.setItem("cuenta_"+window.miUid, localStorage.getItem("sesion")); }catch(e){} }
 function leerPuntos(){ return parseInt(dondeGuardar().getItem('puntos_'+window.miUid)||'0'); }
 function guardarPuntos(p){ dondeGuardar().setItem('puntos_'+window.miUid, p); }
 var miNombre = "";
@@ -302,8 +304,7 @@ function abrirApp(nombre, usuario, correo, puntos, rep2, peso, lecc, eqId, eqNom
   lecHechas = lecc || []; canjesHechos = canjes || [];
   miNombre = nombre; miUsuario = usuario; miCorreo = correo;
   miEquipoId = eqId; miEquipoNombre = eqNombre;
- if(window.miUid && window.miUid.indexOf("INVITADO")===0){ localStorage.removeItem("sesion"); } else { sessionStorage.removeItem("sesion"); } 
- try{ dondeGuardar().setItem("sesion", JSON.stringify({nombre:nombre, usuario:usuario, correo:correo, puntos:puntos, rep:rep2, peso:peso, lecc:lecc, eqId:eqId, eqNombre:eqNombre, canjes:canjes})); }catch(e){}
+ try{ dondeGuardar().setItem("sesion", JSON.stringify({uid:miUid, nombre:nombre, usuario:usuario, correo:correo, puntos:puntos, rep:rep2, peso:peso, lecc:lecc, eqId:eqId, eqNombre:eqNombre, canjes:canjes})); }catch(e){}
   try{ if(window.miUid && !window.miUid.startsWith('INVITADO_')){ localStorage.setItem("cuenta_"+window.miUid, localStorage.getItem("sesion")); } }catch(e){}
   document.getElementById("login").classList.add("hidden"); document.getElementById("login").style.display = "none";
   document.getElementById("app").classList.remove("hidden"); document.getElementById("app").style.display = "block";
@@ -398,7 +399,9 @@ function confirmarInvitado(){
   miUid = "INVITADO_" + Date.now();
   abrirApp(n, u, "invitado@sin-cuenta", 20, 0, 0, [], null, "Sin equipo", []);
 }
-function salir() { try{ dondeGuardar().removeItem("sesion"); sessionStorage.removeItem("sesion"); localStorage.removeItem("sesion"); }catch(e){} location.reload(); }
+function salir() {
+if(window.miUid && window.miUid.indexOf("INVITADO")===0){ document.getElementById("modalConfirm").style.display="flex"; document.querySelector("#modalConfirm p").innerHTML="<b style='font-size:18px;'>¿SALIR?</b><br>¿Estás seguro de salir de tu cuenta de invitado? Si sales sin crear una cuenta perderás todo tu progreso."; document.querySelector("#modalConfirm button").innerText="Sí, salir"; document.querySelector("#modalConfirm button").onclick=function(){ try{ dondeGuardar().removeItem("sesion"); sessionStorage.removeItem("sesion"); localStorage.removeItem("sesion"); }catch(e){} location.reload(); }; return; localStorage.removeItem("cuenta_"+window.miUid); }
+ try{ dondeGuardar().removeItem("sesion"); sessionStorage.removeItem("sesion"); localStorage.removeItem("sesion"); }catch(e){} location.reload(); }
 function gps() {
   if (!navigator.geolocation) { mostrarMensaje("Sin GPS"); return; }
   navigator.geolocation.getCurrentPosition(function(pos) {
@@ -536,7 +539,7 @@ async function crearEquipo() {
   var codigo = "EQ" + Math.floor(1000 + Math.random() * 9000);
   if (!db) {
     miEquipoId = "LOCAL"; miEquipoNombre = nombreEq;
-    try{ var s0 = JSON.parse(leerSesion() || "{}"); s0.eqId = miEquipoId; s0.eqNombre = miEquipoNombre; localStorage.setItem("sesion", JSON.stringify(s0)); }catch(e){}
+    try{ var s0 = JSON.parse(B || "{}"); s0.eqId = miEquipoId; s0.eqNombre = miEquipoNombre; localStorage.setItem("sesion", JSON.stringify(s0)); }catch(e){}
     document.getElementById("equipoMsg").innerText = "Equipo creado en modo local! Codigo: " + codigo + " - Maximo 12";
     document.getElementById("equipoTop").innerText = nombreEq;
     document.getElementById("eqNombre").innerText = nombreEq;
@@ -660,11 +663,13 @@ function mostrarP() {
 async function siguiente() {
   pregAct++;
   if (pregAct >= 3) {
-    lecHechas.push(lecAct);
-    pts += 10;
+if(lecHechas.indexOf(lecAct)>=0){ mostrarMensaje("Ya la completaste"); document.getElementById("quizCard").classList.add("hidden"); return; }
+lecHechas.push(lecAct);
+pts += 10;
     document.getElementById("pts").innerText = pts;
     document.getElementById("pts3").innerText = pts;
     document.getElementById("perPts").innerText = pts;
+    guardarPts();
     document.getElementById("numLecc").innerText = lecHechas.length;
     document.getElementById("perLecc").innerText = lecHechas.length;
     document.getElementById("lec" + lecAct).style.background = "#f0fdf4";
@@ -744,6 +749,7 @@ function limpiezaEquipo() {
   document.getElementById("pts").innerText = pts;
   document.getElementById("pts3").innerText = pts;
   document.getElementById("perPts").innerText = pts;
+  guardarPts();
   document.getElementById("eqPuntos").innerText = eqPuntosTotal;
   document.getElementById("eqKg").innerText = eqKgTotal;
   document.getElementById("infoEquipoTxt").innerText = historialLimpieza.join(" | ");
@@ -815,8 +821,10 @@ function mostrarLoginExistente(){ document.getElementById("loginExistente").clas
 function volverLogin(){ document.getElementById("loginExistente").classList.add("hidden"); document.querySelector("#login .card").classList.remove("hidden"); }
 async function iniciarSesionExistente(){ var c=document.getElementById("wCorreo2").value.trim(); var p=document.getElementById("wPass2").value.trim(); if(!c||c.indexOf("@")<0){ mostrarMensaje("Pon tu correo"); return; } if(!p){ mostrarMensaje("Pon tu contraseña"); return; } document.getElementById("wCorreo").value=c; document.getElementById("wPass").value=p; iniciarSesion(); }
 function elegirFeedback(tipo){ document.getElementById("form-error").classList.add("hidden"); document.getElementById("form-sugerencia").classList.add("hidden"); document.getElementById(tipo==="error"?"form-error":"form-sugerencia").classList.remove("hidden"); }
-async function enviarFeedback(tipo){var hoy=new Date().toDateString();var miCorreo=(localStorage.getItem('usuarioCorreo')||document.getElementById('login-correo')?.value||'invitado');var keyDia='ultimo_'+tipo+'_'+miUid;if(localStorage.getItem(keyDia)===hoy){alert('Ya enviaste un reporte hoy. Vuelve mañana.');return;}if(tipo==='error'){var d=document.getElementById("fb-desc").value.trim();var palabras=d.split(' ').filter(function(w){return w.length>=3;});if(palabras.length<4){alert('Describe mejor el error con al menos 4 palabras. Ejemplo: La camara no abre cuando le doy a estimar.');return;}if(!/[aeiouAEIOU]{2,}/.test(d)){alert('Escribe una descripcion real, no letras al azar.');return;}} var descFinal=tipo==='error'?document.getElementById("fb-desc").value.trim():document.getElementById("sug-parte").value.trim()+' | '+document.getElementById("sug-funcion").value.trim();var pendientes=JSON.parse(localStorage.getItem('reportesPendientes')||'[]');pendientes.push({tipo:tipo,desc:descFinal,fecha:new Date().toLocaleString(),estado:'pendiente',pts:tipo==='error'?30:15});localStorage.setItem('reportesPendientes',JSON.stringify(pendientes));localStorage.setItem(keyDia,hoy);alert('Reporte enviado. Esta en revision. Cuando lo aprobemos te damos tus +'+(tipo==='error'?30:15)+' puntos.');document.getElementById("fb-desc").value='';return;localStorage.setItem(keyDia,hoy); if(tipo==="error"){ if(!document.getElementById("fb-desc").value.trim()){ mostrarMensaje("Describe el error"); return; } if(!document.getElementById("fb-evidencia").files.length){ mostrarMensaje("Para reportar debes adjuntar evidencia: foto o video"); return; } } else { if(!document.getElementById("sug-parte").value.trim()||!document.getElementById("sug-funcion").value.trim()){ mostrarMensaje("Completa las preguntas de sugerencia"); return; } } pts+=ptsGanados; document.getElementById("pts").innerText=pts; document.getElementById("pts3").innerText=pts; document.getElementById("perPts").innerText=pts; document.getElementById("fb-msg").innerText="¡Gracias! Ganaste +"+ptsGanados+" pts ⭐"; if(miUid&&db&&miUid.indexOf("INVITADO")<0){ try{ await db.collection("usuarios").doc(miUid).update({puntos:pts}); await db.collection("feedback").add({uid:miUid,nombre:miNombre,tipo:tipo,fecha:new Date(),descripcion:tipo==="error"?document.getElementById("fb-desc").value:document.getElementById("sug-parte").value+" | "+document.getElementById("sug-funcion").value,puntosDados:ptsGanados}); }catch(e){} } mostrarMensaje("¡Gracias! Ganaste +"+ptsGanados+" pts"); }
-try{ var s = JSON.parse(leerSesion() || "null"); if(s){ abrirApp(s.nombre, s.usuario, s.correo, s.puntos, s.rep, s.peso, s.lecc||[], s.eqId||null, s.eqNombre||"Sin equipo", s.canjes||[]); } }catch(e){}
+async function enviarFeedback(tipo){
+if(tipo=='sugerencia'){ var p1=document.getElementById("sug-parte").value.trim(); var p2=document.getElementById("sug-funcion").value.trim(); var p3=document.getElementById("sug-molesta").value.trim(); if(!p1||!p2||!p3){ mostrarMensaje("Llena los 3 campos de la sugerencia: qué parte mejorar, qué función quieres y qué te molesta."); return; } }
+var hoy=new Date().toDateString();var miCorreo=(localStorage.getItem('usuarioCorreo')||document.getElementById('login-correo')?.value||'invitado');var keyDia='ultimo_'+tipo+'_'+miUid;if(localStorage.getItem(keyDia)===hoy){alert('Ya enviaste un reporte hoy. Vuelve mañana.');return;}if(tipo==='error'){var d=document.getElementById("fb-desc").value.trim();var palabras=d.split(' ').filter(function(w){return w.length>=3;});if(palabras.length<4){alert('Describe mejor el error con al menos 4 palabras. Ejemplo: La camara no abre cuando le doy a estimar.');return;}if(!/[aeiouAEIOU]{2,}/.test(d)){alert('Escribe una descripcion real, no letras al azar.');return;}} var descFinal=tipo==='error'?document.getElementById("fb-desc").value.trim():document.getElementById("sug-parte").value.trim()+' | '+document.getElementById("sug-funcion").value.trim();var pendientes=JSON.parse(localStorage.getItem('reportesPendientes')||'[]');pendientes.push({tipo:tipo,desc:descFinal,fecha:new Date().toLocaleString(),estado:'pendiente',pts:tipo==='error'?30:15});localStorage.setItem('reportesPendientes',JSON.stringify(pendientes));localStorage.setItem(keyDia,hoy);alert('Reporte enviado. Esta en revision. Cuando lo aprobemos te damos tus +'+(tipo==='error'?30:15)+' puntos.');document.getElementById("fb-desc").value='';return;localStorage.setItem(keyDia,hoy); if(tipo==="error"){ if(!document.getElementById("fb-desc").value.trim()){ mostrarMensaje("Describe el error"); return; } if(!document.getElementById("fb-evidencia").files.length){ mostrarMensaje("Para reportar debes adjuntar evidencia: foto o video"); return; } } else { if(!document.getElementById("sug-parte").value.trim()||!document.getElementById("sug-funcion").value.trim()){ mostrarMensaje("Completa las preguntas de sugerencia"); return; } } pts+=ptsGanados; document.getElementById("pts").innerText=pts; document.getElementById("pts3").innerText=pts; document.getElementById("perPts").innerText=pts; document.getElementById("fb-msg").innerText="¡Gracias! Ganaste +"+ptsGanados+" pts ⭐"; if(miUid&&db&&miUid.indexOf("INVITADO")<0){ try{ await db.collection("usuarios").doc(miUid).update({puntos:pts}); await db.collection("feedback").add({uid:miUid,nombre:miNombre,tipo:tipo,fecha:new Date(),descripcion:tipo==="error"?document.getElementById("fb-desc").value:document.getElementById("sug-parte").value+" | "+document.getElementById("sug-funcion").value,puntosDados:ptsGanados}); }catch(e){} } mostrarMensaje("¡Gracias! Ganaste +"+ptsGanados+" pts"); }
+try{ var s = JSON.parse(leerSesion() || "null"); if(s){ miUid=s.uid||""; abrirApp(s.nombre, s.usuario, s.correo, s.puntos, s.rep, s.peso, s.lecc||[], s.eqId||null, s.eqNombre||"Sin equipo", s.canjes||[]); } }catch(e){}
 </script>
 <div id="modalMsg" style="position:fixed;inset:0;background:rgba(0,0,0,0.5);display:none;align-items:center;justify-content:center;z-index:9999;padding:20px;">
   <div style="background:white;border-radius:16px;padding:22px;width:100%;max-width:320px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,0.3);">
