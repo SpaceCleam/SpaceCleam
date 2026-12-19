@@ -302,8 +302,9 @@ function abrirApp(nombre, usuario, correo, puntos, rep2, peso, lecc, eqId, eqNom
   lecHechas = lecc || []; canjesHechos = canjes || [];
   miNombre = nombre; miUsuario = usuario; miCorreo = correo;
   miEquipoId = eqId; miEquipoNombre = eqNombre;
-  try{ dondeGuardar().setItem("sesion", JSON.stringify({nombre:nombre, usuario:usuario, correo:correo, puntos:puntos, rep:rep2, peso:peso, lecc:lecc, eqId:eqId, eqNombre:eqNombre, canjes:canjes})); }catch(e){}
-  try{ if(window.miUid && !window.miUid.startsWith('INVITADO_')){ localStorage.setItem("cuenta_"+window.miUid, leerSesion()); } }catch(e){}
+ if(window.miUid && window.miUid.indexOf("INVITADO")===0){ localStorage.removeItem("sesion"); } else { sessionStorage.removeItem("sesion"); } 
+ try{ dondeGuardar().setItem("sesion", JSON.stringify({nombre:nombre, usuario:usuario, correo:correo, puntos:puntos, rep:rep2, peso:peso, lecc:lecc, eqId:eqId, eqNombre:eqNombre, canjes:canjes})); }catch(e){}
+  try{ if(window.miUid && !window.miUid.startsWith('INVITADO_')){ localStorage.setItem("cuenta_"+window.miUid, localStorage.getItem("sesion")); } }catch(e){}
   document.getElementById("login").classList.add("hidden"); document.getElementById("login").style.display = "none";
   document.getElementById("app").classList.remove("hidden"); document.getElementById("app").style.display = "block";
   var nb = document.getElementById("barraNav"); if(nb) nb.style.display = "flex";
