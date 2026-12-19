@@ -7,6 +7,8 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <style>
+#login{ background:#fff; position:relative; z-index:20; min-height:100vh; }
+.hidden{ display:none !important; }
 body{margin:0;font-family:Arial;background:#f1f5f9;padding-bottom:70px}
 input{width:100%;padding:12px;margin:6px 0;border:1px solid #ddd;border-radius:10px;box-sizing:border-box}
 button{width:100%;padding:14px;background:#16a34a;color:#fff;border:0;border-radius:10px;font-weight:bold;margin-top:8px;font-size:16px}
@@ -21,15 +23,27 @@ button.gris{background:#eee;color:#111}
 .big{font-size:26px;font-weight:bold;text-align:center;color:#16a34a}
 img{width:100%;border-radius:10px}
 </style>
+<style>
+  body{ background: linear-gradient(180deg, #EAF7EE 0%, #FFFFFF 60%) !important; }
+  button{ transition: transform .15s ease, box-shadow .15s ease !important; }
+  button:active{ transform: scale(0.97) !important; }
+  @keyframes subir{ from{ opacity:0; transform:translateY(12px);} to{ opacity:1; transform:translateY(0);} }
+  .tarjeta{ animation: subir .45s ease both; box-shadow: 0 8px 20px rgba(0,0,0,0.08) !important; border-radius: 18px !important; }
+</style>
 </head>
 <body>
 
 <div id="login">
-<div style="background:#16a34a;color:#fff;padding:20px;text-align:center">
+<div style="background:linear-gradient(135deg,#16a34a,#22c55e);color:#fff;padding:20px;text-align:center">
 <h1 style="margin:0">SpaceCleam</h1><p style="margin:0">Juliaca limpia</p>
 </div>
 <div class="card">
 <b>Bienvenido</b><br><br>
+<div style="display:flex;gap:8px;margin:12px 0;">
+  <div class="tarjeta" style="flex:1;background:#fff;padding:10px;text-align:center;">📸<br><b style="font-size:12px;">Reporta</b></div>
+  <div class="tarjeta" style="flex:1;background:#fff;padding:10px;text-align:center;">⚖️<br><b style="font-size:12px;">Pesa con IA</b></div>
+  <div class="tarjeta" style="flex:1;background:#fff;padding:10px;text-align:center;">🏆<br><b style="font-size:12px;">Gana puntos</b></div>
+</div>
 <input id="wNombre" placeholder="Tu nombre">
 <input id="wUsuario" placeholder="Tu usuario">
 <input id="wCorreo" placeholder="Correo real: juan@gmail.com">
@@ -153,25 +167,22 @@ img{width:100%;border-radius:10px}
 <b>Recompensas</b>
 <p>Tienes <b id="pts3">20</b> pts</p>
 </div>
-<div class="card">
-<p><b>Arroz 1 kg</b> - 100 pts <button onclick="canjear(100,'Arroz')">Canjear</button></p>
-<p><b>Fideos</b> - 100 pts <button onclick="canjear(100,'Fideos')">Canjear</button></p>
-<p><b>Aceite 1L</b> - 120 pts <button onclick="canjear(120,'Aceite')">Canjear</button></p>
-<p><b>Vaso</b> - 80 pts <button onclick="canjear(80,'Vaso')">Canjear</button></p>
-<p><b>Platos x2</b> - 150 pts <button onclick="canjear(150,'Platos')">Canjear</button></p>
-<p><b>Olla</b> - 300 pts <button onclick="canjear(300,'Olla')">Canjear</button></p>
-<p><b>Celular basico</b> - 30000 pts <button onclick="canjear(30000,'Celular')">Canjear</button></p>
-<p><b>Televisor</b> - 50000 pts <button onclick="canjear(50000,'Televisor')">Canjear</button></p>
-</div>
-<div class="card">
-<b>Mis canjes</b>
-<div class="card">
-<b>Validar Codigo - Solo para Municipio / Docente</b>
-<p style="font-size:12px">Cuando una persona viene con su codigo, escribelo aqui. Si ya fue usado, no le des premio.</p>
-<input id="codigoValidar" placeholder="Ej: SC-4821">
-<button onclick="validarCodigo()">VALIDAR CODIGO</button>
-<p id="validarMsg" style="font-size:13px"></p>
-</div>
+<div style="background:#FFF9DB;border:1px solid #F2D66B;border-radius:10px;padding:10px 12px;margin:12px 0;text-align:center;"><b>Acércate a un local autorizado para validar tu código</b></div>
+<div class="card"><b>1 kg Arroz - 150 pts</b><br><button onclick="canjear('1 kg Arroz',150)">CANJEAR</button></div>
+<div class="card"><b>Paquete de Galletas - 150 pts</b><br><button onclick="canjear('Paquete de Galletas',150)">CANJEAR</button></div>
+<div class="card"><b>Vaso - 150 pts</b><br><button onclick="canjear('Vaso',150)">CANJEAR</button></div>
+<div class="card"><b>1 kg Azúcar - 180 pts</b><br><button onclick="canjear('1 kg Azucar',180)">CANJEAR</button></div>
+<div class="card"><b>1 L Aceite - 200 pts</b><br><button onclick="canjear('1 L Aceite',200)">CANJEAR</button></div>
+<div class="card"><b>Pack Fideos - 220 pts</b><br><button onclick="canjear('Pack Fideos',220)">CANJEAR</button></div>
+<div class="card"><b>Pack Leche Evaporada - 250 pts</b><br><button onclick="canjear('Pack Leche Evaporada',250)">CANJEAR</button></div>
+<div class="card"><b>3 Latas de Atún - 300 pts</b><br><button onclick="canjear('3 Latas de Atun',300)">CANJEAR</button></div>
+<div class="card"><b>Tomatodo / Botella - 300 pts</b><br><button onclick="canjear('Tomatodo',300)">CANJEAR</button></div>
+<div class="card"><b>Detergente / Jabón - 350 pts</b><br><button onclick="canjear('Detergente',350)">CANJEAR</button></div>
+<div class="card"><b>Mochila - 800 pts</b><br><button onclick="canjear('Mochila',800)">CANJEAR</button></div>
+<div class="card"><b>Audífonos - 1500 pts</b><br><button onclick="canjear('Audifonos',1500)">CANJEAR</button></div>
+<div class="card"><b>Parlante Bluetooth - 5000 pts</b><br><button onclick="canjear('Parlante Bluetooth',5000)">CANJEAR</button></div>
+<div class="card"><b>Celular - 20000 pts</b><br><button onclick="canjear('Celular',20000)">CANJEAR</button></div>
+<div class="card"><b>Televisor - 50000 pts</b><br><button onclick="canjear('Televisor',50000)">CANJEAR</button></div>
 <p id="listaCanjes">Todavia no canjeaste nada</p>
 </div>
 </div>
@@ -218,7 +229,7 @@ img{width:100%;border-radius:10px}
 </div>
 </div>
 
-<div class="nav">
+<div class="nav" id="barraNav" style="display:none">
 <button onclick="ir('reporte')">Reporte</button>
 <button onclick="ir('capacitacion')">Capacitacion</button>
 <button onclick="ir('equipo')">Equipo</button>
@@ -288,8 +299,10 @@ function abrirApp(nombre, usuario, correo, puntos, rep2, peso, lecc, eqId, eqNom
   lecHechas = lecc || []; canjesHechos = canjes || [];
   miNombre = nombre; miUsuario = usuario; miCorreo = correo;
   miEquipoId = eqId; miEquipoNombre = eqNombre;
-  document.getElementById("login").classList.add("hidden");
-  document.getElementById("app").classList.remove("hidden");
+  try{ localStorage.setItem("sesion", JSON.stringify({nombre:nombre, usuario:usuario, correo:correo, puntos:puntos, rep:rep2, peso:peso, lecc:lecc, eqId:eqId, eqNombre:eqNombre, canjes:canjes})); }catch(e){}
+  document.getElementById("login").classList.add("hidden"); document.getElementById("login").style.display = "none";
+  document.getElementById("app").classList.remove("hidden"); document.getElementById("app").style.display = "block";
+  var nb = document.getElementById("barraNav"); if(nb) nb.style.display = "flex";
   document.getElementById("nombreTop").innerText = nombre;
   document.getElementById("equipoTop").innerText = eqNombre;
   document.getElementById("pts").innerText = puntos;
@@ -370,18 +383,17 @@ async function iniciarSesion() {
     mostrarMensaje("No encontramos esa cuenta o la contraseña esta mal.");
   }
 }
-function invitado() {
-  var si = confirm("MODO INVITADO. Puedes probar todo, PERO si cierras la app pierdes tus puntos y reportes. Entrar como invitado?");
-  if (!si) return;
+function invitado(){
+  document.getElementById("modalConfirm").style.display = "flex";
+}
+function confirmarInvitado(){
+  document.getElementById("modalConfirm").style.display = "none";
   var n = document.getElementById("wNombre").value.trim() || "Invitado";
   var u = document.getElementById("wUsuario").value.trim() || "invitado";
   miUid = "INVITADO_" + Date.now();
   abrirApp(n, u, "invitado@sin-cuenta", 20, 0, 0, [], null, "Sin equipo", []);
 }
-function salir() {
-  document.getElementById("app").classList.add("hidden");
-  document.getElementById("login").classList.remove("hidden");
-}
+function salir() { try{ localStorage.removeItem("sesion"); }catch(e){} location.reload(); }
 function gps() {
   if (!navigator.geolocation) { mostrarMensaje("Sin GPS"); return; }
   navigator.geolocation.getCurrentPosition(function(pos) {
@@ -481,7 +493,7 @@ async function enviar() {
   }
   mostrarMensaje("Reporte guardado! " + pesoActual + " kg - +" + p + " pts");
 }
-async function canjear(c, n) {
+async function canjear(n, c) { pts = Number(pts) || 0;
   if (pts < c) { mostrarMensaje("Te faltan puntos, tienes " + pts); return; }
   pts -= c;
   var codigo = "";
@@ -510,12 +522,15 @@ async function canjear(c, n) {
   mostrarMensaje("Canjeaste: " + n + "\nTu codigo UNICO es: " + codigo + "\nGUARDALO. Solo se puede usar UNA VEZ. Si se lo pasas a otro, cuando el lo use, tu ya no podras usarlo.");
 }
 async function crearEquipo() {
+  if (miUid && miUid.indexOf("INVITADO") >= 0) { mostrarMensaje("Estás en modo invitado, no puedes crear un equipo.\nCrea tu cuenta para crear tu equipo."); return; }
   var nombreEq = document.getElementById("nombreEquipo").value.trim();
   if (!nombreEq) { mostrarMensaje("Pon nombre al equipo"); return; }
+  if (!miUid) { miUid = miUsuario || "LOCAL"; }
   if (miEquipoId) { mostrarMensaje("Ya tienes equipo: " + miEquipoNombre); return; }
   var codigo = "EQ" + Math.floor(1000 + Math.random() * 9000);
   if (!db) {
     miEquipoId = "LOCAL"; miEquipoNombre = nombreEq;
+    try{ var s0 = JSON.parse(localStorage.getItem("sesion") || "{}"); s0.eqId = miEquipoId; s0.eqNombre = miEquipoNombre; localStorage.setItem("sesion", JSON.stringify(s0)); }catch(e){}
     document.getElementById("equipoMsg").innerText = "Equipo creado en modo local! Codigo: " + codigo + " - Maximo 12";
     document.getElementById("equipoTop").innerText = nombreEq;
     document.getElementById("eqNombre").innerText = nombreEq;
@@ -528,7 +543,7 @@ async function crearEquipo() {
       miembros: [miUid], miembrosNombres: [miNombre], puntos: pts, fecha: new Date()
     });
     miEquipoId = docRef.id; miEquipoNombre = nombreEq;
-    await db.collection("usuarios").doc(miUid).update({ equipo: miEquipoId, equipoNombre: nombreEq });
+    await db.collection("usuarios").doc(miUid).set({ equipo: miEquipoId, equipoNombre: nombreEq }, { merge: true });
     document.getElementById("equipoTop").innerText = nombreEq;
     document.getElementById("eqNombre").innerText = nombreEq;
     document.getElementById("perEquipo").innerText = nombreEq;
@@ -538,7 +553,7 @@ async function crearEquipo() {
   } catch(e) { mostrarMensaje("Error: " + e.message); }
 }
 async function unirseEquipo() {
-  if (miUid && miUid.indexOf("INVITADO") >= 0) { mostrarMensaje("En modo Invitado no puedes unirte. Crea tu cuenta."); return; }
+if (miUid && miUid.indexOf("INVITADO") >= 0) { mostrarMensaje("Estás en modo invitado, no puedes unirte a un equipo.\nCrea tu cuenta para unirte a un equipo."); return; }
   var codigo = document.getElementById("codigoEquipo").value.trim().toUpperCase();
   if (!codigo) { mostrarMensaje("Pon el codigo"); return; }
   if (miEquipoId) { mostrarMensaje("Ya tienes equipo"); return; }
@@ -735,29 +750,34 @@ function limpiezaEquipo() {
   fotoAntesB64 = ""; fotoDespuesB64 = ""; kgEquipoIA = 0;
 }
 async function salirEquipo() {
-  if (!confirm("Seguro que quieres salir del equipo?")) return;
-  if (miEquipoId && db && miEquipoId !== "LOCAL" && miUid.indexOf("INVITADO") < 0) {
-    try {
-      var doc = await db.collection("equipos").doc(miEquipoId).get();
-      if (doc.exists) {
-        var d = doc.data();
-        var idx = d.miembros.indexOf(miUid);
-        if (idx >= 0) { d.miembros.splice(idx, 1); d.miembrosNombres.splice(idx, 1); }
-        await db.collection("equipos").doc(miEquipoId).update({ miembros: d.miembros, miembrosNombres: d.miembrosNombres });
-      }
-      await db.collection("usuarios").doc(miUid).update({ equipo: null, equipoNombre: "Sin equipo" });
-    } catch(e) {}
-  }
-  miEquipoId = null;
-  miEquipoNombre = "Sin equipo";
-  document.getElementById("equipoTop").innerText = "Sin equipo";
-  document.getElementById("eqNombre").innerText = "Sin equipo";
-  document.getElementById("perEquipo").innerText = "Sin equipo";
-  document.getElementById("eqMiembros").innerText = "0";
-  document.getElementById("listaMiembros").innerText = "Sin equipo todavia";
-  document.getElementById("sinEquipoCard").classList.remove("hidden");
-  document.getElementById("conEquipoCard").classList.add("hidden");
-  document.getElementById("infoEquipoCard").classList.add("hidden");
+document.getElementById('modalSalir').style.display = 'flex';
+document.getElementById('btnSalirNo').onclick = function(){ document.getElementById('modalSalir').style.display = 'none'; };
+document.getElementById('btnSalirSi').onclick = async function(){
+document.getElementById('modalSalir').style.display = 'none';
+if (miEquipoId && db && miEquipoId !== "LOCAL" && miUid.indexOf("INVITADO") < 0) {
+try {
+var doc = await db.collection("equipos").doc(miEquipoId).get();
+if (doc.exists) {
+var d = doc.data();
+var idx = d.miembros.indexOf(miUid);
+if (idx >= 0) { d.miembros.splice(idx, 1); d.miembrosNombres.splice(idx, 1); }
+await db.collection("equipos").doc(miEquipoId).update({ miembros: d.miembros, miembrosNombres: d.miembrosNombres });
+}
+await db.collection("usuarios").doc(miUid).set({ equipo: null, equipoNombre: "Sin equipo" }, { merge: true });
+} catch(e) {}
+}
+miEquipoId = null;
+miEquipoNombre = "Sin equipo";
+try{ var s1 = JSON.parse(localStorage.getItem("sesion") || "{}"); s1.eqId = null; s1.eqNombre = "Sin equipo"; localStorage.setItem("sesion", JSON.stringify(s1)); }catch(e){}
+document.getElementById("equipoTop").innerText = "Sin equipo";
+document.getElementById("eqNombre").innerText = "Sin equipo";
+document.getElementById("perEquipo").innerText = "Sin equipo";
+document.getElementById("eqMiembros").innerText = "0";
+document.getElementById("listaMiembros").innerText = "Sin equipo todavia";
+document.getElementById("sinEquipoCard").classList.remove("hidden");
+document.getElementById("conEquipoCard").classList.add("hidden");
+document.getElementById("infoEquipoCard").classList.add("hidden");
+};
 }
 async function validarCodigo() {
   var codigo = document.getElementById("codigoValidar").value.trim().toUpperCase();
@@ -790,6 +810,7 @@ function volverLogin(){ document.getElementById("loginExistente").classList.add(
 async function iniciarSesionExistente(){ var c=document.getElementById("wCorreo2").value.trim(); var p=document.getElementById("wPass2").value.trim(); if(!c||c.indexOf("@")<0){ mostrarMensaje("Pon tu correo"); return; } if(!p){ mostrarMensaje("Pon tu contraseña"); return; } document.getElementById("wCorreo").value=c; document.getElementById("wPass").value=p; iniciarSesion(); }
 function elegirFeedback(tipo){ document.getElementById("form-error").classList.add("hidden"); document.getElementById("form-sugerencia").classList.add("hidden"); document.getElementById(tipo==="error"?"form-error":"form-sugerencia").classList.remove("hidden"); }
 async function enviarFeedback(tipo){ var ptsGanados=tipo==="error"?30:15; if(tipo==="error"){ if(!document.getElementById("fb-desc").value.trim()){ mostrarMensaje("Describe el error"); return; } if(!document.getElementById("fb-evidencia").files.length){ mostrarMensaje("Para reportar debes adjuntar evidencia: foto o video"); return; } } else { if(!document.getElementById("sug-parte").value.trim()||!document.getElementById("sug-funcion").value.trim()){ mostrarMensaje("Completa las preguntas de sugerencia"); return; } } pts+=ptsGanados; document.getElementById("pts").innerText=pts; document.getElementById("pts3").innerText=pts; document.getElementById("perPts").innerText=pts; document.getElementById("fb-msg").innerText="¡Gracias! Ganaste +"+ptsGanados+" pts ⭐"; if(miUid&&db&&miUid.indexOf("INVITADO")<0){ try{ await db.collection("usuarios").doc(miUid).update({puntos:pts}); await db.collection("feedback").add({uid:miUid,nombre:miNombre,tipo:tipo,fecha:new Date(),descripcion:tipo==="error"?document.getElementById("fb-desc").value:document.getElementById("sug-parte").value+" | "+document.getElementById("sug-funcion").value,puntosDados:ptsGanados}); }catch(e){} } mostrarMensaje("¡Gracias! Ganaste +"+ptsGanados+" pts"); }
+try{ var s = JSON.parse(localStorage.getItem("sesion") || "null"); if(s){ abrirApp(s.nombre, s.usuario, s.correo, s.puntos, s.rep, s.peso, s.lecc||[], s.eqId||null, s.eqNombre||"Sin equipo", s.canjes||[]); } }catch(e){}
 </script>
 <div id="modalMsg" style="position:fixed;inset:0;background:rgba(0,0,0,0.5);display:none;align-items:center;justify-content:center;z-index:9999;padding:20px;">
   <div style="background:white;border-radius:16px;padding:22px;width:100%;max-width:320px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,0.3);">
@@ -797,6 +818,22 @@ async function enviarFeedback(tipo){ var ptsGanados=tipo==="error"?30:15; if(tip
     <p id="modalTexto" style="font-size:16px;color:#222;margin:12px 0 18px 0;"></p>
     <button onclick="cerrarModal()" style="background:#16a34a;color:white;border:none;padding:12px 20px;border-radius:12px;font-size:15px;font-weight:bold;width:100%;">Entendido</button>
   </div>
+</div>
+<div id="modalConfirm" style="position:fixed;inset:0;background:rgba(0,0,0,0.5);display:none;align-items:center;justify-content:center;z-index:9999;padding:20px;">
+  <div style="background:white;border-radius:16px;padding:22px;width:100%;max-width:320px;text-align:center;">
+    <div style="font-size:40px;">👋</div>
+    <p style="font-size:16px;color:#222;margin:12px 0 18px 0;"><b style="font-size:18px;">MODO INVITADO</b><br>Puedes probar todo, pero si cierras la app pierdes tus puntos y reportes. ¿Entrar como invitado?</p>
+    <button onclick="confirmarInvitado()" style="background:#16a34a;color:white;border:none;padding:12px 20px;border-radius:12px;font-size:15px;font-weight:bold;width:100%;margin-bottom:8px;">Sí, entrar como invitado</button>
+    <button onclick="document.getElementById('modalConfirm').style.display='none'" style="background:#eee;color:#222;border:none;padding:12px 20px;border-radius:12px;font-size:15px;font-weight:bold;width:100%;">Cancelar</button>
+  </div>
+</div>
+<div id="modalSalir" style="position:fixed;inset:0;background:rgba(0,0,0,0.5);display:none;align-items:center;justify-content:center;z-index:9999;padding:20px;">
+<div style="background:white;border-radius:16px;padding:22px;width:100%;max-width:320px;text-align:center;">
+<div style="font-size:40px;">👋</div>
+<p style="font-size:16px;color:#222;margin:12px 0 18px 0;">¿Seguro que quieres salir del equipo?</p>
+<button id="btnSalirSi" style="background:#16a34a;color:white;border:none;padding:12px 20px;border-radius:12px;font-size:15px;font-weight:bold;width:100%;">SÍ, SALIR</button>
+<button id="btnSalirNo" style="background:#eee;color:#222;border:none;padding:12px 20px;border-radius:12px;font-size:15px;font-weight:bold;width:100%;margin-top:8px;">NO, QUEDARME</button>
+</div>
 </div>
 </body>
 </html>
