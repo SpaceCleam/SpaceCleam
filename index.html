@@ -202,7 +202,7 @@ img{width:100%;border-radius:10px}
 <p>Lecciones: <span id="perLecc">0</span>/5</p>
 <button class="gris" onclick="salir()">SALIR</button>
 <button id="btnCrearCuenta" class="hidden" onclick="abrirCrearCuenta()" style="background:#22c55e;color:white">💾 CREAR CUENTA Y GUARDAR MI PROGRESO</button>
-<button onclick="instalarApp()">📲 INSTALAR APLICACIÓN</button>
+<button id="btnInstalarApp" onclick="instalarApp()">📲 INSTALAR APLICACIÓN</button>
 </div>
 <div class="card">
 <div class="card">
@@ -352,7 +352,27 @@ function abrirApp(nombre, usuario, correo, puntos, rep2, peso, lecc, eqId, eqNom
   }, 300);
 }
 let promptInstalar = null;
-window.addEventListener('beforeinstallprompt', (e)=>{ e.preventDefault(); promptInstalar = e; });
+
+window.addEventListener('beforeinstallprompt', (e)=>{
+  e.preventDefault();
+  promptInstalar = e;
+  actualizarBotonInstalar();
+});
+
+// ESTO ES LO NUEVO, GUARDA EN EL CELULAR
+window.addEventListener('appinstalled', ()=>{
+  localStorage.setItem('spaceclean_instalada', 'si');
+  promptInstalar = null;
+  actualizarBotonInstalar();
+});
+
+function actualizarBotonInstalar(){
+  var btn = document.getElementById('btnInstalarApp');
+  if(!btn) return;
+  var ya = localStorage.getItem('spaceclean_instalada') === 'si' || window.matchMedia('(display-mode: standalone)').matches;
+  if(ya){ btn.style.display = 'none'; }
+  else { btn.style.display = 'block'; }
+}
 function instalarApp(){
   var m=document.getElementById("modalInstalar");
   if(m){ m.classList.remove("hidden"); m.style.display="flex"; }
@@ -371,6 +391,7 @@ async function confirmarInstalar(){
     promptInstalar.prompt();
     await promptInstalar.userChoice;
     promptInstalar = null;
+    localStorage.setItem('spaceclean_instalada', 'si');
     cerrarInstalar();
   } else {
     mostrarMensaje("Sigue los pasos de abajo para instalarla, es el acceso directo de Google");
