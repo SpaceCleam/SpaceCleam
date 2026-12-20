@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html>
 <head>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#14532d">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>SpaceCleam</title>
@@ -199,6 +201,8 @@ img{width:100%;border-radius:10px}
 <p>Equipo: <span id="perEquipo">Sin equipo</span></p>
 <p>Lecciones: <span id="perLecc">0</span>/5</p>
 <button class="gris" onclick="salir()">SALIR</button>
+<button id="btnCrearCuenta" class="hidden" onclick="abrirCrearCuenta()" style="background:#22c55e;color:white">💾 CREAR CUENTA Y GUARDAR MI PROGRESO</button>
+<button onclick="instalarApp()">📲 INSTALAR APLICACIÓN</button>
 </div>
 <div class="card">
 <div class="card">
@@ -304,6 +308,7 @@ function abrirApp(nombre, usuario, correo, puntos, rep2, peso, lecc, eqId, eqNom
   lecHechas = lecc || []; canjesHechos = canjes || [];
   actualizarBotonesLec();
   miNombre = nombre; miUsuario = usuario; miCorreo = correo;
+  var bC=document.getElementById("btnCrearCuenta"); if(bC) bC.classList.toggle("hidden", !(window.miUid && window.miUid.startsWith('INVITADO_')));
   miEquipoId = eqId; miEquipoNombre = eqNombre;
  try{ dondeGuardar().setItem("sesion", JSON.stringify({uid:miUid, nombre:nombre, usuario:usuario, correo:correo, puntos:puntos, rep:rep2, peso:peso, lecc:lecc, eqId:eqId, eqNombre:eqNombre, canjes:canjes})); }catch(e){}
   try{ if(window.miUid && !window.miUid.startsWith('INVITADO_')){ localStorage.setItem("cuenta_"+window.miUid, localStorage.getItem("sesion")); } }catch(e){}
@@ -346,22 +351,81 @@ function abrirApp(nombre, usuario, correo, puntos, rep2, peso, lecc, eqId, eqNom
     }
   }, 300);
 }
+let promptInstalar = null;
+window.addEventListener('beforeinstallprompt', (e)=>{ e.preventDefault(); promptInstalar = e; });
+function instalarApp(){
+  var m=document.getElementById("modalInstalar");
+  if(m){ m.classList.remove("hidden"); m.style.display="flex"; }
+  var t=document.getElementById("txtInstalarManual");
+  if(t){
+    if(/iPhone|iPad|iPod/i.test(navigator.userAgent)) t.textContent="En iPhone: pulsa Compartir y luego 'Agregar a pantalla de inicio'.";
+    else t.textContent="En Android: pulsa los 3 puntitos de Chrome y luego 'Instalar aplicación' o 'Agregar a pantalla de inicio'.";
+  }
+}
+function cerrarInstalar(){
+  var m=document.getElementById("modalInstalar");
+  if(m){ m.classList.add("hidden"); m.style.display="none"; }
+}
+async function confirmarInstalar(){
+  if(promptInstalar){
+    promptInstalar.prompt();
+    await promptInstalar.userChoice;
+    promptInstalar = null;
+    cerrarInstalar();
+  } else {
+    mostrarMensaje("Sigue los pasos de abajo para instalarla, es el acceso directo de Google");
+  }
+}
+function abrirCrearCuenta(){
+  window.convirtiendoInvitado = true;
+  var m=document.getElementById("modalCrearCuenta");
+  if(m){ m.classList.remove("hidden"); m.style.display="flex"; }
+  var n=document.getElementById("cc-nombre"); if(n) n.value="";
+  var u=document.getElementById("cc-usuario"); if(u) u.value="";
+  var c=document.getElementById("cc-correo"); if(c) c.value="";
+  var p=document.getElementById("cc-pass"); if(p) p.value="";
+}
+function cerrarCrearCuenta(){
+  window.convirtiendoInvitado = false;
+  var m=document.getElementById("modalCrearCuenta");
+  if(m){ m.classList.add("hidden"); m.style.display="none"; }
+}
+function confirmarCrearCuenta(){
+  var n=document.getElementById("cc-nombre").value;
+  var u=document.getElementById("cc-usuario").value;
+  var c=document.getElementById("cc-correo").value;
+  var p=document.getElementById("cc-pass").value;
+  document.getElementById("wNombre").value=n;
+  document.getElementById("wUsuario").value=u;
+  document.getElementById("wCorreo").value=c;
+  document.getElementById("wPass").value=p;
+  cerrarCrearCuenta();
+  window.convirtiendoInvitado = true;
+  crearCuenta();
+}
 async function crearCuenta() {
   var d = datosLogin();
+  var conv = window.convirtiendoInvitado;
+  var pG = conv ? pts : 20;
+  var rG = conv ? rep : 0;
+  var peG = conv ? pesoA : 0;
+  var lG = conv ? lecHechas : [];
+  var cG = conv ? canjesHechos : [];
   if (!d.n) { mostrarMensaje("Falta tu nombre"); return; }
   if (!d.u) { mostrarMensaje("Falta tu usuario"); return; }
   if (!d.c || d.c.indexOf("@") < 0) { mostrarMensaje("Pon correo real con @"); return; }
   if (!d.p || d.p.length < 5) { mostrarMensaje("Crea tu contraseña de 5 o mas"); return; }
-  if (!auth) { abrirApp(d.n, d.u, d.c, 20, 0, 0, [], null, "Sin equipo", []); return; }
+  if (!auth) { abrirApp(d.n, d.u, d.c, pG, rG, peG, lG, null, "Sin equipo", cG); return; }
   try {
     var cred = await auth.createUserWithEmailAndPassword(d.c, d.p);
     miUid = cred.user.uid;
     await db.collection("usuarios").doc(miUid).set({
-      nombre: d.n, usuario: d.u.toLowerCase(), correo: d.c, puntos: 20,
-      reportes: 0, peso: 0, lecciones: [], canjes: [],
+    nombre: d.n, usuario: d.u.toLowerCase(), correo: d.c, puntos: pG,
+    reportes: rG, peso: peG, lecciones: lG, canjes: cG,
       equipo: null, equipoNombre: "Sin equipo", fecha: new Date()
     });
-    abrirApp(d.n, d.u, d.c, 20, 0, 0, [], null, "Sin equipo", []);
+    abrirApp(d.n, d.u, d.c, pG, rG, peG, lG, null, "Sin equipo", cG);
+    window.convirtiendoInvitado = false;
   } catch(e) {
     if (e.code === "auth/email-already-in-use") {
       mostrarMensaje("Ese correo ya tiene cuenta. Dale a YA TENGO CUENTA.");
@@ -868,6 +932,29 @@ try{ var s = JSON.parse(leerSesion() || "null"); if(s){ miUid=s.uid||""; abrirAp
 <button id="btnSalirSi" style="background:#16a34a;color:white;border:none;padding:12px 20px;border-radius:12px;font-size:15px;font-weight:bold;width:100%;">SÍ, SALIR</button>
 <button id="btnSalirNo" style="background:#eee;color:#222;border:none;padding:12px 20px;border-radius:12px;font-size:15px;font-weight:bold;width:100%;margin-top:8px;">NO, QUEDARME</button>
 </div>
+</div>
+<div id="modalCrearCuenta" class="hidden" style="position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;z-index:999">
+  <div style="background:white;padding:20px;border-radius:16px;width:90%;max-width:380px">
+    <h3 style="text-align:center">Crear tu cuenta</h3>
+    <p style="text-align:center;font-size:13px">No perderás tus puntos ni reportes</p>
+    <input id="cc-nombre" placeholder="Tu nombre" style="width:100%;margin:6px 0;padding:10px">
+    <input id="cc-usuario" placeholder="Tu usuario" style="width:100%;margin:6px 0;padding:10px">
+    <input id="cc-correo" placeholder="Correo real juan@gmail.com" style="width:100%;margin:6px 0;padding:10px">
+    <input id="cc-pass" type="password" placeholder="Crea tu contraseña" style="width:100%;margin:6px 0;padding:10px">
+    <button onclick="confirmarCrearCuenta()" style="width:100%;background:#22c55e;color:white;padding:12px;border-radius:10px">CREAR MI CUENTA</button>
+    <button onclick="cerrarCrearCuenta()" style="width:100%;background:#eee;padding:10px;border-radius:10px;margin-top:8px">Cancelar</button>
+  </div>
+</div>
+<script>if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js'); }</script>
+<div id="modalInstalar" class="hidden" style="position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;z-index:999">
+  <div style="background:white;padding:20px;border-radius:16px;width:90%;max-width:380px;text-align:center">
+    <div style="font-size:48px">📲</div>
+    <h3>Instala Recicla y Gana</h3>
+    <p style="font-size:14px">Ten la app siempre a la mano, sin buscarla en el navegador.<br>Entra más rápido, gana puntos y canjea tus premios en 1 toque. ¡Es gratis y no pesa nada!</p>
+    <button onclick="confirmarInstalar()" style="width:100%;background:#22c55e;color:white;padding:12px;border-radius:10px;font-weight:bold">INSTALAR AHORA</button>
+    <p id="txtInstalarManual" style="font-size:12px;color:#555;margin-top:10px"></p>
+    <button onclick="cerrarInstalar()" style="width:100%;background:#eee;padding:10px;border-radius:10px;margin-top:8px">Ahora no</button>
+  </div>
 </div>
 </body>
 </html>
