@@ -36,6 +36,212 @@ img{width:100%;border-radius:10px}
   button:active{ transform: scale(0.97) !important; }
   @keyframes subir{ from{ opacity:0; transform:translateY(12px);} to{ opacity:1; transform:translateY(0);} }
   .tarjeta{ animation: subir .45s ease both; box-shadow: 0 8px 20px rgba(0,0,0,0.08) !important; border-radius: 18px !important; }
+/* ESTETICA NUEVA - idea SpaceClean */
+body{
+  background:linear-gradient(180deg,#EAF7EE 0%,#FFFFFF 60%) !important;
+  font-family:'Segoe UI',system-ui,sans-serif !important;
+}
+
+/* Header verde como en la foto, con curva abajo */
+#login > div:first-child{
+  background:linear-gradient(135deg,#00B894,#00D09F) !important;
+  border-radius:0 0 28px 28px !important;
+  padding:28px 20px !important;
+  box-shadow:0 10px 25px rgba(0,184,148,.25) !important;
+}
+
+/* Tarjetas blancas redondas con sombra suave */
+.card, .tarjeta{
+  background:#fff !important;
+  border-radius:20px !important;
+  box-shadow:0 8px 24px rgba(0,0,0,.08) !important;
+  border:none !important;
+  padding:16px !important;
+}
+
+/* Inputs redondos */
+input, select, textarea{
+  border-radius:12px !important;
+  border:1.5px solid #E2E8F0 !important;
+  padding:12px !important;
+  background:#F8FAFC !important;
+}
+
+/* Mapa redondo */
+#map{
+  border-radius:18px !important;
+  box-shadow:0 8px 20px rgba(0,0,0,.10) !important;
+  border:2px solid white !important;
+}
+
+/* Barra de abajo flotante, como en la foto */
+.nav{
+  background:white !important;
+  border-radius:20px 20px 0 0 !important;
+  box-shadow:0 -6px 20px rgba(0,0,0,.08) !important;
+  border-top:none !important;
+  padding-bottom:6px !important;
+}
+.nav button{
+  border-radius:12px !important;
+  font-weight:700 !important;
+}
+/* BIENVENIDO - como en la foto */
+#login{
+  background:linear-gradient(180deg,#00B894 0%,#00D09F 35%,#F6FFFc 35%) !important;
+}
+#login > div:first-child{
+  background:transparent !important;
+  box-shadow:none !important;
+  border-radius:0 !important;
+  padding-top:40px !important;
+  text-align:center !important;
+}
+#login img{
+  background:white !important;
+  border-radius:50% !important;
+  padding:10px !important;
+  box-shadow:0 10px 25px rgba(0,0,0,.2) !important;
+  width:100px !important;
+  height:100px !important;
+  object-fit:contain !important;
+}
+#login h1, #login h2{
+  color:white !important;
+}
+#login p{
+  color:rgba(255,255,255,.9) !important;
+}
+/* Los botones de Bienvenido grandes */
+#login button{
+  border-radius:14px !important;
+  padding:14px !important;
+  font-size:16px !important;
+  font-weight:800 !important;
+}
+#login .card{
+  margin-top:10px !important;
+}
+/* REPORTE - categorias como en la foto */
+#p-reporte button{
+  border-radius:16px !important;
+  padding:12px 8px !important;
+  background:white !important;
+  box-shadow:0 6px 16px rgba(0,0,0,.07) !important;
+  border:1.5px solid #EEF2F0 !important;
+  font-weight:700 !important;
+  color:#1A2E28 !important;
+}
+
+/* El boton de REPORTAR grande y verde */
+#p-reporte button[onclick*="reportar"],
+#p-reporte button[onclick*="Reportar"],
+#p-reporte button[onclick*="enviar"]{
+  background:linear-gradient(90deg,#00B894,#00D09F) !important;
+  color:white !important;
+  border:none !important;
+  box-shadow:0 8px 18px rgba(0,184,148,.35) !important;
+  padding:15px !important;
+  font-size:16px !important;
+}
+
+/* Titulo de Reporte */
+#p-reporte h2, #p-reporte h3{
+  color:#0E3B32 !important;
+  font-weight:800 !important;
+}
+/* PARTE DE ARRIBA DE REPORTE */
+#p-reporte input[type="text"],
+#p-reporte input[type="search"],
+#p-reporte input[placeholder*="Buscar"],
+#p-reporte input[placeholder*="buscar"]{
+  border-radius:999px !important;
+  background:white !important;
+  box-shadow:0 6px 16px rgba(0,0,0,.08) !important;
+  border:none !important;
+  padding:13px 16px !important;
+  font-size:15px !important;
+}
+
+/* Tarjetas de numeros - Hoy, Semana, etc */
+#p-reporte .card{
+  border-radius:18px !important;
+}
+#p-reporte .card b,
+#p-reporte .card strong{
+  color:#00B894 !important;
+  font-size:22px !important;
+}
+
+/* Boton activo de abajo en verde */
+.nav button{
+  color:#8A9A95 !important;
+}
+.nav button.activo,
+.nav button.active,
+.nav button[style*="00B894"]{
+  color:#00B894 !important;
+  background:#E8FDF5 !important;
+}
+/* LISTAS - Mis Reportes y Comunidad como tarjetas */
+#p-mis button, #p-comunidad button,
+#mis button, #comunidad button{
+  border-radius:16px !important;
+}
+
+/* Cada reporte en la lista */
+.item, .reporte-item, .lista-item, .reporte{
+  background:white !important;
+  border-radius:18px !important;
+  box-shadow:0 6px 16px rgba(0,0,0,.07) !important;
+  border:none !important;
+  padding:14px !important;
+  margin-bottom:12px !important;
+}
+.item img, .reporte-item img{
+  border-radius:12px !important;
+  object-fit:cover !important;
+}
+.item b, .reporte-item b{
+  color:#1A2E28 !important;
+}
+.item small, .reporte-item small{
+  color:#6B7C77 !important;
+}
+
+/* Chips de estado - Pendiente, Atendido */
+.chip, .estado, .badge{
+  border-radius:999px !important;
+  padding:4px 10px !important;
+  font-size:12px !important;
+  font-weight:800 !important;
+}
+/* POPUPS / VENTANITAS redondas */
+#modalMsg, .modal, .popup, .ventana{
+  border-radius:24px !important;
+  box-shadow:0 20px 50px rgba(0,0,0,.25) !important;
+  border:none !important;
+  overflow:hidden !important;
+}
+#modalMsg > div, .modal > div{
+  border-radius:24px !important;
+}
+#modalMsg button, .modal button{
+  border-radius:12px !important;
+}
+
+/* Fondo oscuro detras del popup, suave */
+#modalMsg, .modal-fondo{
+  background:rgba(0,0,0,.45) !important;
+  backdrop-filter:blur(3px) !important;
+}
+
+/* Boton de cerrar bonito */
+#modalMsg button[onclick*="cerrar"],
+#modalMsg button[onclick*="Cerrar"]{
+  background:#F1F5F4 !important;
+  color:#1A2E28 !important;
+}
 </style>
 </head>
 <body>
