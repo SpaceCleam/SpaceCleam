@@ -356,6 +356,9 @@ let promptInstalar = null;
 window.addEventListener('beforeinstallprompt', (e)=>{
   e.preventDefault();
   promptInstalar = e;
+  // Si Chrome me está ofreciendo instalar, es porque NO está instalada
+  // Borro el guardado viejo para que no quede al revés
+  localStorage.removeItem('spaceclean_instalada');
   actualizarBotonInstalar();
 });
 
