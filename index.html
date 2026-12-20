@@ -78,7 +78,7 @@ img{width:100%;border-radius:10px}
 <!-- 1. REPORTE -->
 <div id="p-reporte">
 <div class="card">
-<button onclick="gps();iniciarMapa()">ACTIVAR MI UBICACION</button>
+<button onclick="gps()">ACTIVAR MI UBICACION</button>
 <p id="gpsTxt" style="font-size:12px"></p>
 </div>
 <div id="map"></div>
@@ -943,6 +943,16 @@ async function enviarFeedback(tipo){
 if(tipo=='sugerencia'){ var p1=document.getElementById("sug-parte").value.trim(); var p2=document.getElementById("sug-funcion").value.trim(); var p3=document.getElementById("sug-molesta").value.trim();if(p1.length<3||p2.length<3||p3.length<3){ mostrarMensaje("Completa las 3 partes con palabras reales"); return; } var todo=(p1+" "+p2+" "+p3).toLowerCase(); if(new Set(todo.replace(/[^a-záéíóúñ ]/g,"").split("")).size<5){ mostrarMensaje("Escribe palabras reales"); return; } if(!p1||!p2||!p3){ mostrarMensaje("Llena los 3 campos de la sugerencia: qué parte mejorar, qué función quieres y qué te molesta."); return; } }
 var hoy=new Date().toDateString();var miCorreo=(localStorage.getItem('usuarioCorreo')||document.getElementById('login-correo')?.value||'invitado');var keyDia='ultimo_'+tipo+'_'+miUid;if(localStorage.getItem(keyDia)===hoy){mostrarMensaje(tipo=='sugerencia' ? "Ya enviaste una sugerencia hoy. Vuelve mañana." : "Ya enviaste un reporte hoy. Vuelve mañana.");return;}if(tipo==='error'){var d=document.getElementById("fb-desc").value.trim();var palabras=d.split(' ').filter(function(w){return w.length>=3;});if(palabras.length<4){mostrarMensaje('Describe mejor el error con al menos 4 palabras. Ejemplo: La camara no abre cuando le doy a estimar.');return;}if(!/[aeiouAEIOU]{2,}/.test(d)){mostrarMensaje('Escribe una descripcion real, no letras al azar.');return;}} var descFinal=tipo==='error'?document.getElementById("fb-desc").value.trim():document.getElementById("sug-parte").value.trim()+' | '+document.getElementById("sug-funcion").value.trim();var pendientes=JSON.parse(localStorage.getItem('reportesPendientes')||'[]');pendientes.push({tipo:tipo,desc:descFinal,fecha:new Date().toLocaleString(),estado:'pendiente',pts:tipo==='error'?30:15});localStorage.setItem('reportesPendientes',JSON.stringify(pendientes));localStorage.setItem(keyDia,hoy);mostrarMensaje('Reporte enviado. Esta en revision. Cuando lo aprobemos te damos tus +'+(tipo==='error'?30:15)+' puntos.');document.getElementById("fb-desc").value='';return;localStorage.setItem(keyDia,hoy); if(tipo==="error"){ if(!document.getElementById("fb-desc").value.trim()){ mostrarMensaje("Describe el error"); return; } if(!document.getElementById("fb-evidencia").files.length){ mostrarMensaje("Para reportar debes adjuntar evidencia: foto o video"); return; } } else { if(!document.getElementById("sug-parte").value.trim()||!document.getElementById("sug-funcion").value.trim()){ mostrarMensaje("Completa las preguntas de sugerencia"); return; } } pts+=ptsGanados; document.getElementById("pts").innerText=pts; document.getElementById("pts3").innerText=pts; document.getElementById("perPts").innerText=pts; document.getElementById("fb-msg").innerText="¡Gracias! Ganaste +"+ptsGanados+" pts ⭐"; if(miUid&&db&&miUid.indexOf("INVITADO")<0){ try{ await db.collection("usuarios").doc(miUid).update({puntos:pts}); await db.collection("feedback").add({uid:miUid,nombre:miNombre,tipo:tipo,fecha:new Date(),descripcion:tipo==="error"?document.getElementById("fb-desc").value:document.getElementById("sug-parte").value+" | "+document.getElementById("sug-funcion").value,puntosDados:ptsGanados}); }catch(e){} } mostrarMensaje("¡Gracias! Ganaste +"+ptsGanados+" pts"); }
 try{ var s = JSON.parse(leerSesion() || "null"); if(s){ miUid=s.uid||""; abrirApp(s.nombre, s.usuario, s.correo, s.puntos, s.rep, s.peso, s.lecHechas||s.lec||s.lecc||[], s.eqId||null, s.eqNombre||"Sin equipo", s.canjes||[]); if(miUid && db && miUid.indexOf("INVITADO")<0){ db.collection("usuarios").doc(miUid).get().then(function(snap){ if(snap.exists){ var d=snap.data(); abrirApp(d.nombre||s.nombre, d.usuario||s.usuario, d.correo||s.correo, d.puntos!=null?d.puntos:s.puntos, d.rep!=null?d.rep:(d.reportes!=null?d.reportes:s.rep), d.peso!=null?d.peso:s.peso, d.lecciones||d.lec||s.lecHechas||s.lec||s.lecc||[], d.eqId||s.eqId||null, d.eqNombre||s.eqNombre||"Sin equipo", d.canjes||s.canjes||[]); guardarPts(); } }).catch(function(e){}); } } }catch(e){}
+</script>
+<script>
+// Prende el mapa solo cuando picas Reporte, sin apretar nada
+document.querySelectorAll('button').forEach(function(b){
+  if(b.textContent.includes('Reporte')){
+    b.addEventListener('click', function(){
+      setTimeout(function(){ iniciarMapa(); }, 100);
+    });
+  }
+});
 </script>
 <div id="modalMsg" style="position:fixed;inset:0;background:rgba(0,0,0,0.5);display:none;align-items:center;justify-content:center;z-index:9999;padding:20px;">
   <div style="background:white;border-radius:16px;padding:22px;width:100%;max-width:320px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,0.3);">
