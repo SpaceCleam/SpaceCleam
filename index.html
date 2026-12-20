@@ -357,8 +357,15 @@ function iniciarMapa(){
     setTimeout(function(){ map.invalidateSize(); }, 800);
   }catch(err){
     document.getElementById("gpsTxt").innerText = "Mapa no cargo: " + err.message;
-  }
 }
+  }// Revisa cada medio segundo si estás en Reporte, y si sí, prende el mapa solo
+setInterval(function(){
+  var pag = document.getElementById('p-reporte');
+  if(pag && !pag.classList.contains('hidden') && !map){
+    iniciarMapa();
+  }
+}, 500);
+
 let promptInstalar = null;
 
 window.addEventListener('beforeinstallprompt', (e)=>{
