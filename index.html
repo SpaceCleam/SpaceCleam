@@ -673,6 +673,7 @@ function cerrarInstalar(){
   if(m){ m.classList.add("hidden"); m.style.display="none"; }
 }
 function mostrarInstalar(){ var m=document.getElementById('modalInstalar'); if(m){ m.style.display='flex'; } else if(promptInstalar){ confirmarInstalar(); } else { alert('Dale a los 3 puntitos de Chrome > Instalar y crear acceso directo'); } }
+function mostrarInstalar(){ var m=document.getElementById('modalInstalar'); if(m){ m.style.display='flex'; } else if(promptInstalar){ confirmarInstalar(); } else { alert('Dale a los 3 puntitos de Chrome > Instalar y crear acceso directo'); } }
 function instalarApp(){ mostrarInstalar(); }
 async function confirmarInstalar(){
   if(promptInstalar){
