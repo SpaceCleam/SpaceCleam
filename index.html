@@ -343,6 +343,7 @@ function abrirApp(nombre, usuario, correo, puntos, rep2, peso, lecc, eqId, eqNom
     if (el) el.style.background = "#f0fdf4";
   });
   if (eqId) cargarMiembros(eqId);
+setTimeout(function(){ iniciarMapa(); }, 300);
 }
 function iniciarMapa(){
   if(map){
