@@ -296,9 +296,9 @@ function ir(p) {
     document.getElementById("p-" + k).classList.toggle("hidden", p !== k);
   });
   window.scrollTo(0, 0);
-  if (p === "reporte" && map) {
-    setTimeout(function() { map.invalidateSize(); }, 200);
-  }
+  if (p === "reporte") {
+  setTimeout(iniciarMapa, 200);
+}
 }
 function datosLogin() {
   return {
@@ -343,18 +343,17 @@ function abrirApp(nombre, usuario, correo, puntos, rep2, peso, lecc, eqId, eqNom
     if (el) el.style.background = "#f0fdf4";
   });
   if (eqId) cargarMiembros(eqId);
-  setTimeout(function() {
-    if (!map) {
-      try {
-        map = L.map("map").setView([-15.4905, -70.1278], 14);
-        L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}").addTo(map);
-        L.marker([-15.490, -70.127]).addTo(map).bindPopup("Plaza Juliaca");
-        map.invalidateSize();
-      } catch(err) {
-        document.getElementById("gpsTxt").innerText = "Mapa no cargo: " + err.message;
-      }
-    }
-  }, 300);
+}
+function iniciarMapa(){
+  if(map){ map.invalidateSize(); return; }
+  try{
+    map = L.map("map").setView([-15.4905, -70.1278], 14);
+    L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}").addTo(map);
+    L.marker([-15.490, -70.127]).addTo(map).bindPopup("Plaza Juliaca");
+    map.invalidateSize();
+  }catch(err){
+    document.getElementById("gpsTxt").innerText = "Mapa no cargo: " + err.message;
+  }
 }
 let promptInstalar = null;
 
