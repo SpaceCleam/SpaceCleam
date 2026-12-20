@@ -677,7 +677,6 @@ async function confirmarInstalar(){
     promptInstalar.prompt();
     await promptInstalar.userChoice;
     promptInstalar = null;
-    localStorage.setItem('spaceclean_instalada', 'si');
     cerrarInstalar();
   } else {
     mostrarMensaje("Sigue los pasos de abajo para instalarla, es el acceso directo de Google");
