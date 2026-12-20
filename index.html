@@ -942,19 +942,19 @@ try{ var s = JSON.parse(leerSesion() || "null"); if(s){ miUid=s.uid||""; abrirAp
     <input id="cc-correo" placeholder="Correo real juan@gmail.com" style="width:100%;margin:6px 0;padding:10px">
     <input id="cc-pass" type="password" placeholder="Crea tu contraseña" style="width:100%;margin:6px 0;padding:10px">
     <button onclick="confirmarCrearCuenta()" style="width:100%;background:#22c55e;color:white;padding:12px;border-radius:10px">CREAR MI CUENTA</button>
-    <button onclick="cerrarCrearCuenta()" style="width:100%;background:#eee;padding:10px;border-radius:10px;margin-top:8px">Cancelar</button>
+    <button onclick="cerrarCrearCuenta()" style="width:100%;background:#eee;color:black;padding:10px;border-radius:10px;margin-top:8px">Cancelar</button>
   </div>
 </div>
 <script>if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js'); }</script>
 <div id="modalInstalar" class="hidden" style="position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;z-index:999">
   <div style="background:white;padding:20px;border-radius:16px;width:90%;max-width:380px;text-align:center">
     <div style="font-size:48px">📲</div>
-    <h3>Instala Recicla y Gana</h3>
+    <h3>Instala SpaceCleam</h3>
     <p style="font-size:14px">Ten la app siempre a la mano, sin buscarla en el navegador.<br>Entra más rápido, gana puntos y canjea tus premios en 1 toque. ¡Es gratis y no pesa nada!</p>
     <button onclick="confirmarInstalar()" style="width:100%;background:#22c55e;color:white;padding:12px;border-radius:10px;font-weight:bold">INSTALAR AHORA</button>
-    <p id="txtInstalarManual" style="font-size:12px;color:#555;margin-top:10px"></p>
-    <button onclick="cerrarInstalar()" style="width:100%;background:#eee;padding:10px;border-radius:10px;margin-top:8px">Ahora no</button>
+    <button onclick="cerrarInstalar()" style="width:100%;background:#eee;color:black;padding:10px;border-radius:10px;margin-top:8px">Ahora no</button>
   </div>
+</div>
 </div>
 </body>
 </html>
