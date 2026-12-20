@@ -9,6 +9,11 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <style>
+@media (display-mode: standalone) {
+  #btnInstalarApp, #modalInstalar {
+    display: none !important;
+  }
+}
 #login{ background:#fff; position:relative; z-index:20; min-height:100vh; }
 .hidden{ display:none !important; }
 body{margin:0;font-family:Arial;background:#f1f5f9;padding-bottom:70px}
@@ -376,14 +381,15 @@ function actualizarBotonInstalar(){
   if(ya){ btn.style.display = 'none'; }
   else { btn.style.display = 'block'; }
 }
-function instalarApp(){
-  var m=document.getElementById("modalInstalar");
-  if(m){ m.classList.remove("hidden"); m.style.display="flex"; }
-  var t=document.getElementById("txtInstalarManual");
-  if(t){
-    if(/iPhone|iPad|iPod/i.test(navigator.userAgent)) t.textContent="En iPhone: pulsa Compartir y luego 'Agregar a pantalla de inicio'.";
-    else t.textContent="En Android: pulsa los 3 puntitos de Chrome y luego 'Instalar aplicación' o 'Agregar a pantalla de inicio'.";
+function actualizarBotonInstalar(){
+  var ya = localStorage.getItem('spaceclean_instalada') === 'si' || window.matchMedia('(display-mode: standalone)').matches;
+  var btn = document.getElementById('btnInstalarApp');
+  if(btn){
+    if(ya){ btn.style.display = 'none'; }
+    else { btn.style.display = 'block'; }
   }
+  var m = document.getElementById('modalInstalar');
+  if(m && ya){ m.style.display = 'none'; m.classList.add('hidden'); }
 }
 function cerrarInstalar(){
   var m=document.getElementById("modalInstalar");
