@@ -242,6 +242,47 @@ input, select, textarea{
   background:#F1F5F4 !important;
   color:#1A2E28 !important;
 }
+/* FONDO FIJO - sin parpadeo */
+body, #login{
+  background:linear-gradient(180deg,#00B894 0%,#00C9A0 28%,#E8FDF5 28%,#E8FDF5 100%) !important;
+  min-height:100vh !important;
+  background-attachment:fixed !important;
+}
+/* Quita el parpadeo */
+.tarjeta, .card{
+  animation:none !important;
+  transform:none !important;
+}
+/* Tarjeta flotante como en la foto */
+#login .card, #login > div > div{
+  margin-top:-10px !important;
+  box-shadow:0 15px 35px rgba(0,0,0,.15) !important;
+  border-radius:24px 24px 20px 20px !important;
+}
+/* Que el verde de arriba no se mueva */
+#login > div:first-child{
+  position:sticky !important;
+  top:0 !important;
+}
+/* FONDO VIVO DE SPACECLEAN - VERDE FUERTE COMO AGUA QUE FLUYE */
+@keyframes verdeVivo{
+  0%{ background-position:0% 0%; }
+  50%{ background-position:100% 100%; }
+  100%{ background-position:0% 0%; }
+}
+#login > div:first-child,
+#app > div:first-child{
+  background: linear-gradient(120deg, #0E7A4A, #16A34A, #22C55E, #00B894, #15803D, #16A34A) !important;
+  background-size: 400% 400% !important;
+  animation: verdeVivo 12s ease-in-out infinite !important;
+  border-radius: 0 0 24px 24px !important;
+  overflow: hidden !important;
+}
+/* BURBUJAS BIEN REDONDAS, SIN ESQUINAS CUADRADAS */
+.card{
+  border-radius: 22px !important;
+  overflow: hidden !important;
+}
 </style>
 </head>
 <body>
@@ -250,13 +291,15 @@ input, select, textarea{
 <div style="background:linear-gradient(135deg,#16a34a,#22c55e);color:#fff;padding:20px;text-align:center">
 <h1 style="margin:0">SpaceCleam</h1><p style="margin:0">Juliaca limpia</p>
 </div>
-<div class="card">
+<div class="card" id="loginPrincipal">
 <b>Bienvenido</b><br><br>
 <div style="display:flex;gap:8px;margin:12px 0;">
   <div class="tarjeta" style="flex:1;background:#fff;padding:10px;text-align:center;">📸<br><b style="font-size:12px;">Reporta</b></div>
   <div class="tarjeta" style="flex:1;background:#fff;padding:10px;text-align:center;">⚖️<br><b style="font-size:12px;">Pesa con IA</b></div>
   <div class="tarjeta" style="flex:1;background:#fff;padding:10px;text-align:center;">🏆<br><b style="font-size:12px;">Gana puntos</b></div>
 </div>
+</div>
+<div class="card" id="loginInputs">
 <input id="wNombre" placeholder="Tu nombre">
 <input id="wUsuario" placeholder="Tu usuario">
 <input id="wCorreo" placeholder="Correo real: juan@gmail.com">
@@ -396,6 +439,8 @@ input, select, textarea{
 <div class="card"><b>Parlante Bluetooth - 5000 pts</b><br><button onclick="canjear('Parlante Bluetooth',5000)">CANJEAR</button></div>
 <div class="card"><b>Celular - 20000 pts</b><br><button onclick="canjear('Celular',20000)">CANJEAR</button></div>
 <div class="card"><b>Televisor - 50000 pts</b><br><button onclick="canjear('Televisor',50000)">CANJEAR</button></div>
+<div class="card">
+<b>Recompensas canjeadas</b>
 <p id="listaCanjes">Todavia no canjeaste nada</p>
 </div>
 </div>
@@ -411,11 +456,14 @@ input, select, textarea{
 <p>Reportes: <span id="perRep">0</span> | Peso: <span id="perPeso">0</span> kg</p>
 <p>Equipo: <span id="perEquipo">Sin equipo</span></p>
 <p>Lecciones: <span id="perLecc">0</span>/5</p>
-<button class="gris" onclick="salir()">SALIR</button>
+<button onclick="salir()" style="background:#FF2D55 !important;color:white !important;font-weight:900 !important;box-shadow:0 10px 20px rgba(255,45,85,.35) !important;">SALIR</button>
+</div>
+
+<div class="card">
 <button id="btnCrearCuenta" class="hidden" onclick="abrirCrearCuenta()" style="background:#22c55e;color:white">💾 CREAR CUENTA Y GUARDAR MI PROGRESO</button>
 <button id="btnInstalarApp" onclick="instalarApp()">📲 INSTALAR APLICACIÓN</button>
 </div>
-<div class="card">
+
 <div class="card">
 <b>📝 Ayuda a mejorar la app</b>
 <p style="font-size:12px">Reportar problema = +30 pts | Sugerencia = +15 pts</p>
@@ -439,17 +487,18 @@ input, select, textarea{
 </div>
 <p id="fb-msg" style="font-size:13px"></p>
 </div>
+
+<div class="card">
 <b>Recompensas canjeadas</b>
 <p id="perCanjes">Todavia no canjeaste nada</p>
 </div>
 </div>
-
 <div class="nav" id="barraNav" style="display:none">
-<button onclick="ir('reporte')">Reporte</button>
-<button onclick="ir('capacitacion')">Capacitacion</button>
-<button onclick="ir('equipo')">Equipo</button>
-<button onclick="ir('recompensas')">Recompensas</button>
-<button onclick="ir('perfil')">Perfil</button>
+<button onclick="ir('reporte')">📍<br>Reporte</button>
+<button onclick="ir('capacitacion')">📁<br>Capacitacion</button>
+<button onclick="ir('equipo')">👥<br>Equipo</button>
+<button onclick="ir('recompensas')">🎁<br>Recompensas</button>
+<button onclick="ir('perfil')">👤<br>Perfil</button>
 </div>
 </div>
 
@@ -1142,8 +1191,8 @@ async function validarCodigo() {
 
 function mostrarMensaje(t){ document.getElementById("modalTexto").innerText = t; document.getElementById("modalMsg").style.display = "flex"; }
 function cerrarModal(){ document.getElementById("modalMsg").style.display = "none"; }
-function mostrarLoginExistente(){ document.getElementById("loginExistente").classList.remove("hidden"); document.querySelector("#login .card").classList.add("hidden"); }
-function volverLogin(){ document.getElementById("loginExistente").classList.add("hidden"); document.querySelector("#login .card").classList.remove("hidden"); }
+function mostrarLoginExistente(){ document.getElementById('loginPrincipal').classList.add('hidden'); document.getElementById('loginInputs').classList.add('hidden'); document.getElementById('loginExistente').classList.remove('hidden'); }
+function volverLogin(){ document.getElementById('loginExistente').classList.add('hidden'); document.getElementById('loginPrincipal').classList.remove('hidden'); document.getElementById('loginInputs').classList.remove('hidden'); }
 async function iniciarSesionExistente(){ var c=document.getElementById("wCorreo2").value.trim(); var p=document.getElementById("wPass2").value.trim(); if(!c||c.indexOf("@")<0){ mostrarMensaje("Pon tu correo"); return; } if(!p){ mostrarMensaje("Pon tu contraseña"); return; } document.getElementById("wCorreo").value=c; document.getElementById("wPass").value=p; iniciarSesion(); }
 function elegirFeedback(tipo){ document.getElementById("form-error").classList.add("hidden"); document.getElementById("form-sugerencia").classList.add("hidden"); document.getElementById(tipo==="error"?"form-error":"form-sugerencia").classList.remove("hidden"); }
 async function enviarFeedback(tipo){
