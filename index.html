@@ -887,9 +887,11 @@ async function enviar() {
   document.getElementById("perRep").innerText = rep;
   document.getElementById("pesoTotal").innerText = pesoA;
   document.getElementById("perPeso").innerText = pesoA;
-  if (miUid && db && miUid.indexOf("INVITADO") < 0) {
-    try {
+  if (miUid && db) {
+  try{
+    if(miUid.indexOf("INVITADO") < 0){
       await db.collection("usuarios").doc(miUid).update({ puntos: pts, reportes: rep, peso: pesoA });
+    }
       var fotoChica = "data:image/jpeg;base64," + fotoB64.substring(0, 80000);
       await db.collection("reportes").add({
         uid: miUid, nombre: miNombre, peso: pesoActual, fecha: new Date(),
