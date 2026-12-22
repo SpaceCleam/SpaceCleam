@@ -871,6 +871,7 @@ texto = texto.split("`").join("").split("json").join("").trim();
   }
 }
 async function enviar() {
+  if(!latGPS || !lngGPS){ mostrarMensaje("Activa tu ubicación con el botón GPS antes de enviar"); return; }
   if (pesoActual === 0) { mostrarMensaje("Primero estima"); return; }
   if (hashesUsados.indexOf(fotoHash) >= 0) { mostrarMensaje("Esa foto ya la reportaste"); return; }
   var ahora = Date.now();
@@ -1303,22 +1304,14 @@ document.querySelectorAll('button').forEach(function(b){
 setTimeout(function(){
   try{
     var pinesReportes = [];
-db.collection("reportes").onSnapshot(function(snap){
-  // Borra los pines viejos
-  pinesReportes.forEach(function(p){ map.removeLayer(p); });
-  pinesReportes = [];
-  snap.forEach(function(doc){
-    var r = doc.data();
-    if(r.lat && r.lng && r.estado !== "terminado"){
-      var pin = L.marker([r.lat, r.lng], {icon: L.icon({iconUrl: "https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-red.png", shadowUrl: "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-shadow.png", iconSize: [25, 41], iconAnchor: [12, 41], popupAnchor: [1, -34], shadowSize: [41, 41]})}).addTo(map).bindPopup("PENDIENTE - " + (r.ubicacion || "Reporte"));
-      pinesReportes.push(pin);
-    }
-  });
-});
+    db.collection("reportes").onSnapshot(function(snap){
+      pinesReportes.forEach(function(p){ map.removeLayer(p); });
+      pinesReportes = [];
       snap.forEach(function(doc){
         var r = doc.data();
-        if(r.lat && r.lng && map && r.estado !== "terminado"){
-          L.marker([r.lat, r.lng], {icon: L.icon({iconUrl: "https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-red.png", shadowUrl: "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-shadow.png", iconSize: [25, 41], iconAnchor: [12, 41], popupAnchor: [1, -34], shadowSize: [41, 41]})}).addTo(map).bindPopup("PENDIENTE - " + (r.ubicacion || "Reporte"));
+        if(r.lat && r.lng && r.estado !== "terminado"){
+          var pin = L.marker([r.lat, r.lng], {icon: L.icon({iconUrl: "https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-red.png", shadowUrl: "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-shadow.png", iconSize: [25, 41], iconAnchor: [12, 41], popupAnchor: [1, -34], shadowSize: [41, 41]})}).addTo(map).bindPopup("PENDIENTE - " + (r.ubicacion || "Reporte"));
+          pinesReportes.push(pin);
         }
       });
     });
