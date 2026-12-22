@@ -693,6 +693,10 @@ function cerrarInstalar(){
   var m=document.getElementById("modalInstalar");
   if(m){ m.classList.add("hidden"); m.style.display="none"; }
 }
+function mostrarInstalar(){
+  var m=document.getElementById("modalInstalar");
+  if(m){ m.classList.remove("hidden"); m.style.display="flex"; }
+}
 function instalarApp(){ mostrarInstalar(); }
 async function confirmarInstalar(){
   if(promptInstalar){
