@@ -623,9 +623,30 @@ function iniciarMapa(){
     return;
   }
   try{
-    map = L.map("map").setView([-15.4905, -70.1278], 14);
-    L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}").addTo(map);
-    L.marker([-15.490, -70.127]).addTo(map).bindPopup("Plaza Juliaca");
+    map = L.map("map").setView([-15.49327, -70.13560], 15);
+
+var mapaCalles = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}", {
+  maxZoom: 19,
+  attribution: "© Esri"
+});
+
+var mapaSatelite = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
+  maxZoom: 19
+});
+
+var mapaSateliteConNombres = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}", {
+  maxZoom: 19
+});
+
+var mapaHibrido = L.layerGroup([mapaSatelite, mapaSateliteConNombres]).addTo(map);
+
+L.control.layers({
+  "Satélite con calles": mapaHibrido,
+  "Mapa con calles": mapaCalles
+}).addTo(map);
+
+L.marker([-15.49327, -70.13560]).addTo(map).bindPopup("Plaza de Armas - Juliaca");
+
     setTimeout(function(){ map.invalidateSize(); }, 300);
     setTimeout(function(){ map.invalidateSize(); }, 800);
   }catch(err){
@@ -671,10 +692,6 @@ function actualizarBotonInstalar(){
 function cerrarInstalar(){
   var m=document.getElementById("modalInstalar");
   if(m){ m.classList.add("hidden"); m.style.display="none"; }
-}
-function mostrarInstalar(){
-  var m = document.getElementById('modalInstalar');
-  if(m){ m.classList.remove('hidden'); m.style.display='flex'; }
 }
 function instalarApp(){ mostrarInstalar(); }
 async function confirmarInstalar(){
@@ -771,19 +788,23 @@ function invitado(){
 }
 function confirmarInvitado(){
   document.getElementById("modalConfirm").style.display = "none";
-  var n = document.getElementById("wNombre").value.trim() || "Invitado";
-  var u = document.getElementById("wUsuario").value.trim() || "invitado";
+  var n = "Invitado";
+  var u = "invitado";
   miUid = "INVITADO_" + Date.now();
-  abrirApp(n, u, "invitado@sin-cuenta", 20, 0, 0, [], null, "Sin equipo", []);
+  abrirApp(n, u, "invitado@sin-cuenta", 0, 0, 0, [], null, "Sin equipo", []);
 }
 function salir() {
 if(window.miUid && window.miUid.indexOf("INVITADO")===0){ document.getElementById("modalConfirm").style.display="flex"; document.querySelector("#modalConfirm p").innerHTML="<b style='font-size:18px;'>¿SALIR?</b><br>¿Estás seguro de salir de tu cuenta de invitado? Si sales sin crear una cuenta perderás todo tu progreso."; document.querySelector("#modalConfirm button").innerText="Sí, salir"; document.querySelector("#modalConfirm button").onclick=function(){ try{ dondeGuardar().removeItem("sesion"); sessionStorage.removeItem("sesion"); localStorage.removeItem("sesion"); }catch(e){} location.reload(); }; return; localStorage.removeItem("cuenta_"+window.miUid); }
  try{ dondeGuardar().removeItem("sesion"); sessionStorage.removeItem("sesion"); localStorage.removeItem("sesion"); }catch(e){} location.reload(); }
+var latGPS = null;
+var lngGPS = null;
 function gps() {
   if (!navigator.geolocation) { mostrarMensaje("Sin GPS"); return; }
   navigator.geolocation.getCurrentPosition(function(pos) {
-    var lat = pos.coords.latitude;
-    var lng = pos.coords.longitude;
+      latGPS = pos.coords.latitude;
+      lngGPS = pos.coords.longitude;
+var lat = latGPS;
+var lng = lngGPS;
     document.getElementById("gpsTxt").innerText = "GPS: " + lat.toFixed(5) + ", " + lng.toFixed(5);
     document.getElementById("ubi").value = "Lat: " + lat.toFixed(5) + ", Lng: " + lng.toFixed(5);
     if (map) {
@@ -871,7 +892,7 @@ async function enviar() {
       var fotoChica = "data:image/jpeg;base64," + fotoB64.substring(0, 80000);
       await db.collection("reportes").add({
         uid: miUid, nombre: miNombre, peso: pesoActual, fecha: new Date(),
-        ubicacion: document.getElementById("ubi").value, foto: fotoChica,
+        ubicacion: document.getElementById("ubi").value,  lat: latGPS, lng: lngGPS, estado: "pendiente", foto: fotoChica,
         hash: fotoHash, equipo: miEquipoId, equipoNombre: miEquipoNombre
       });
     } catch(e) {}
@@ -1278,5 +1299,19 @@ document.querySelectorAll('button').forEach(function(b){
   </div>
 </div>
 </div>
+<script>
+setTimeout(function(){
+  try{
+    db.collection("reportes").get().then(function(snap){
+      snap.forEach(function(doc){
+        var r = doc.data();
+        if(r.lat && r.lng && map && r.estado !== "terminado"){
+          L.marker([r.lat, r.lng]).addTo(map).bindPopup(r.ubicacion || "Reporte");
+        }
+      });
+    });
+  }catch(e){}
+}, 2000);
+</script>
 </body>
 </html>
